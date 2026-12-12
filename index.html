@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ConceptCracker — Feynman Explainer & Exam Trap Finder</title>
+  <title>ConceptCracker v1.1 — Feynman Explainer & Exam Trap Finder</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
   <!-- Top Bar -->
-  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold tracking-tight text-emerald-400">
-          ConceptCracker <span class="text-xs font-normal text-slate-400 ml-1">v1.0</span>
+          ConceptCracker <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 ml-1">v1.1</span>
         </h1>
-        <p class="text-xs text-slate-400">Turn confusing code or lecture notes into plain English, exam traps & recall quizzes.</p>
+        <p class="text-xs text-slate-400 mt-0.5">Turn confusing code or lecture notes into plain English, exam traps &amp; recall quizzes.</p>
       </div>
       <button
         id="toggleSettingsBtn"
-        class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:border-emerald-500 text-slate-300 transition"
+        class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:border-emerald-500 text-slate-200 transition"
       >
         API Key (Optional)
       </button>
@@ -31,7 +31,7 @@
         <input
           id="apiKeyInput"
           type="password"
-          placeholder="Paste free Google Gemini API key (optional — samples work without it)"
+          placeholder="Paste free Google Gemini API key for any custom topic..."
           class="w-full sm:flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
         />
         <button
@@ -42,20 +42,95 @@
         </button>
       </div>
       <p class="max-w-4xl mx-auto text-[11px] text-slate-400 mt-1.5">
-        Stored only in your browser's localStorage. Leave blank to test with instant sample topics.
+        Stored only in your browser's localStorage. Get a free key at
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-emerald-400 underline hover:text-emerald-300">Google AI Studio</a>,
+        or use the 6 instant samples below without any key.
       </p>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+  <main class="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6">
 
-    <!-- Quick Sample Presets -->
+    <!-- Input Box -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label for="topicInput" class="text-sm font-semibold text-slate-200">
+          Paste code, a formula, or a tough topic
+        </label>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearAll()"
+            class="text-xs px-2.5 py-1 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-400 hover:text-slate-200 transition"
+          >
+            Clear
+          </button>
+          <select id="levelSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-300">
+            <option value="First-Year Engineering">First-Year Engineering</option>
+            <option value="Coding Interview / DSA">Coding Interview / DSA</option>
+            <option value="Complete Beginner">Complete Beginner</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea
+        id="topicInput"
+        rows="5"
+        placeholder="Paste C/Java/Python code or type a topic (e.g., recursion in Python, C pointers, Java HashMap)..."
+        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span id="statusText" class="text-xs text-slate-400">Tip: Press Ctrl+Enter to analyze, or click a 1-click sample below.</span>
+        <button
+          id="analyzeBtn"
+          onclick="analyzeTopic()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-md"
+        >
+          Crack This Concept &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- Prominent Notice When Custom Input Needs an API Key -->
+    <section id="noKeyNotice" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-amber-300">Custom Live AI Requires a Free Gemini API Key</h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Your custom topic wasn't ignored—live generation for arbitrary prompts runs directly from your browser using your own free key (no backend account required).
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onclick="openKeyPrompt()"
+          class="text-xs px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition"
+        >
+          Enter Free API Key
+        </button>
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noopener"
+          class="text-xs px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition"
+        >
+          Get Free Key (Google AI Studio) &nearr;
+        </a>
+      </div>
+    </section>
+
+    <!-- Quick Sample Presets (Zero Setup) -->
     <section class="space-y-2">
-      <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">1-Click Test Samples:</span>
+      <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">1-Click Test Samples (No API Key Needed):</span>
       <div class="flex flex-wrap gap-2">
         <button onclick="loadSample('c_pointers')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
           C Pointers &amp; Memory
+        </button>
+        <button onclick="loadSample('python_recursion')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          Python Recursion &amp; Stack
         </button>
         <button onclick="loadSample('java_hashmap')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
           Java HashMap Internals
@@ -63,47 +138,24 @@
         <button onclick="loadSample('big_o')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
           Time Complexity O(n log n)
         </button>
-      </div>
-    </section>
-
-    <!-- Input Box -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
-      <div class="flex items-center justify-between">
-        <label for="topicInput" class="text-sm font-semibold text-slate-200">
-          Paste code, a formula, or a tough topic
-        </label>
-        <select id="levelSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-300">
-          <option value="First-Year Engineering">First-Year Engineering</option>
-          <option value="Coding Interview / DSA">Coding Interview / DSA</option>
-          <option value="Complete Beginner">Complete Beginner</option>
-        </select>
-      </div>
-
-      <textarea
-        id="topicInput"
-        rows="5"
-        placeholder="Example: Explain how pointers work in C when passing an array to a function, or paste a snippet you're stuck on..."
-        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
-      ></textarea>
-
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <span id="statusText" class="text-xs text-slate-400">Ready to break down your topic.</span>
-        <button
-          id="analyzeBtn"
-          onclick="analyzeTopic()"
-          class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-md"
-        >
-          Crack This Concept &rarr;
+        <button onclick="loadSample('binary_search')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          Binary Search Edge Cases
+        </button>
+        <button onclick="loadSample('sql_joins')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          SQL INNER vs LEFT Join
         </button>
       </div>
     </section>
 
     <!-- Output Cards -->
     <section id="resultsSection" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-200">Study Breakdown</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold text-slate-200">Study Breakdown</h2>
+          <span id="sourceBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700"></span>
+        </div>
         <button onclick="copyResults()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition">
-          Copy Notes
+          Copy Full Study Sheet
         </button>
       </div>
 
@@ -123,7 +175,7 @@
 
       <!-- Card 3: Active Recall Quiz -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h3 class="text-sm font-bold text-sky-400">3. Active-Recall Self-Test</h3>
+        <h3 class="text-sm font-bold text-sky-400">3. Active-Recall Self-Test (Click to Reveal)</h3>
         <div id="quizOutput" class="space-y-2 text-sm text-slate-300"></div>
       </div>
     </section>
@@ -131,12 +183,13 @@
   </main>
 
   <footer class="max-w-4xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
-    Built solo for Merry Shipmas 2026 &bull; No login required
+    ConceptCracker v1.1 &bull; Built solo for Merry Shipmas 2026 &bull; No login required
   </footer>
 
   <script>
     const SAMPLES = {
       c_pointers: {
+        keywords: ["pointer", "malloc", "dereference", "*p", "sizeof"],
         text: "int arr[3] = {10, 20, 30};\nint *p = arr;\nprintf(\"%d\", *(p + 2));",
         feynman: "Think of computer memory as a row of numbered lockers. 'arr' is the locker number of the first item (10). A pointer 'p' simply stores that locker address instead of the value inside.\n\nWhen you write 'p + 2', C doesn't add 2 bytes—it jumps forward by 2 integer-sized lockers and opens locker #2, giving you 30.",
         traps: "• Uninitialized pointers (wild pointers) point to random memory and cause segmentation faults.\n• Writing '*p + 2' instead of '*(p + 2)' adds 2 to the value (10 + 2 = 12) instead of moving to the third element.\n• sizeof(arr) inside a function returns pointer size (8 bytes), not the full array size.",
@@ -145,31 +198,65 @@
           { q: "Why does p + 1 move by 4 bytes on most 64-bit systems instead of 1 byte?", a: "Pointer arithmetic scales automatically by sizeof(int), which is typically 4 bytes." }
         ]
       },
+      python_recursion: {
+        keywords: ["recursion", "recursive", "base case", "call stack", "factorial", "fibonacci"],
+        text: "def countdown(n):\n    if n == 0:        # Base case\n        return\n    print(n)\n    countdown(n - 1)  # Recursive step",
+        feynman: "Recursion is like opening a set of Russian nesting dolls: you open each smaller doll until you reach the tiniest solid doll at the center (the base case), and only then can you close them back up in reverse order.\n\nEach function call pauses and waits on Python's 'call stack' until the smaller call below it finishes and returns.",
+        traps: "• Forgetting the base case—or writing one that can never be reached (like n == 0 when n starts negative)—causes a RecursionError (stack overflow).\n• Python has a default recursion limit of ~1,000 frames, so deep linear recursion fails where a loop succeeds.\n• Mutating a default list argument (def f(arr=[])) across recursive calls shares the same list across every frame.",
+        quiz: [
+          { q: "What happens if you swap print(n) and countdown(n - 1) in the snippet above?", a: "It prints 1, 2, 3... in ascending order because printing happens as the call stack unwinds." },
+          { q: "What are the two mandatory parts of every valid recursive function?", a: "A terminating base case and a recursive step that moves closer to that base case." }
+        ]
+      },
       java_hashmap: {
+        keywords: ["hashmap", "hashcode", "equals", "collision", "bucket"],
         text: "How does HashMap in Java store keys and handle two different keys producing the same hashCode()?",
         feynman: "A HashMap stores entries in an internal array of 'buckets'. When you call map.put(key, val), Java runs hashCode() on the key to pick which bucket index to drop it into.\n\nIf two keys land in the same bucket (a collision), Java chains them together in a linked list—and if that bucket gets too crowded (8+ nodes), Java converts it into a balanced Red-Black Tree for fast O(log n) lookup.",
         traps: "• Mutating an object after using it as a HashMap key changes its hashCode(), making the value impossible to retrieve.\n• Overriding equals() without overriding hashCode() breaks HashMap lookups completely.\n• Default load factor is 0.75—exceeding 75% capacity triggers an expensive resize/rehash.",
         quiz: [
-          { q: "What is the worst-case lookup time in Java 8+ when many keys collide in one bucket?", a: "O(log n), because buckets with 8 or more nodes treeify into a Red-Black Tree (assuming table capacity >= 64)." },
+          { q: "What is the worst-case lookup time in Java 8+ when many keys collide in one bucket?", a: "O(log n), because buckets with 8 or more nodes treeify into a Red-Black Tree (when table capacity >= 64)." },
           { q: "Why are String and Integer ideal HashMap keys?", a: "They are immutable, so their hashCode never changes after insertion." }
         ]
       },
       big_o: {
+        keywords: ["big o", "complexity", "n log n", "merge sort", "o(n^2)", "time complexity"],
         text: "Why is Merge Sort O(n log n) while nested loops over an array are O(n^2)?",
         feynman: "In nested loops, every single item is compared against every other item—doubling the input makes the work 4x harder (n * n).\n\nMerge Sort repeatedly splits the list in half until each piece has 1 item (that takes log2(n) splits), then merges all n items back together in sorted order at each level: n work across log(n) levels = O(n log n).",
-        traps: "• Ignoring hidden loops inside built-in methods (like calling String concatenation or linear search inside a loop).\n• Confusing Merge Sort's O(n) extra space with Quick Sort's in-place O(log n) stack space.\n• When n = 100,000 in coding tests, O(n^2) does ~10^10 operations and times out, while O(n log n) finishes in milliseconds.",
+        traps: "• Ignoring hidden loops inside built-in methods (like string concatenation or linear search inside a loop).\n• Confusing Merge Sort's O(n) extra space with Quick Sort's in-place O(log n) stack space.\n• When n = 100,000 in coding tests, O(n^2) does ~10^10 operations and times out, while O(n log n) finishes in milliseconds.",
         quiz: [
           { q: "If an algorithm cuts the problem size in half on every step without scanning all n items, what is its time complexity?", a: "O(log n), just like Binary Search." },
           { q: "For n = 1,024, roughly how many halving steps does log2(n) take?", a: "10 steps (since 2^10 = 1,024)." }
         ]
+      },
+      binary_search: {
+        keywords: ["binary search", "mid", "low", "high", "sorted array"],
+        text: "int mid = low + (high - low) / 2;\nwhile (low <= high) { ... }",
+        feynman: "Binary search is like looking up a word in a physical dictionary: you open to the middle, see whether your target comes before or after, and throw away half the remaining pages on every single check.\n\nBecause each step cuts the search space in half, searching 1 million sorted items takes at most 20 comparisons.",
+        traps: "• Writing (low + high) / 2 in Java or C can overflow signed 32-bit int when low + high > 2,147,483,647—always use low + (high - low) / 2.\n• Off-by-one infinite loops when updating low = mid or high = mid instead of mid + 1 / mid - 1.\n• Running binary search on an unsorted array silently returns wrong answers without throwing an error.",
+        quiz: [
+          { q: "Why do we write low + (high - low) / 2 instead of (low + high) / 2?", a: "To prevent integer overflow when low and high are large positive integers." },
+          { q: "What precondition must hold before applying standard binary search?", a: "The search space must be sorted (or monotonic)." }
+        ]
+      },
+      sql_joins: {
+        keywords: ["sql", "join", "inner join", "left join", "null", "foreign key"],
+        text: "SELECT s.name, c.course_name\nFROM students s\nLEFT JOIN enrollments c ON s.id = c.student_id;",
+        feynman: "Think of two spreadsheets: Students on the left and Enrollments on the right.\n\nAn INNER JOIN keeps only rows that appear in BOTH sheets. A LEFT JOIN keeps every single student from the left sheet—and if a student hasn't enrolled in any course yet, SQL simply fills the right-side columns with NULL.",
+        traps: "• Putting a filter on the right table inside the WHERE clause (e.g., WHERE c.grade = 'A') accidentally turns a LEFT JOIN into an INNER JOIN by filtering out NULL rows.\n• Joining on non-unique columns creates duplicate rows (Cartesian explosion) that inflate COUNT() and SUM().\n• Comparing NULL with '=' instead of 'IS NULL' always evaluates to unknown/false.",
+        quiz: [
+          { q: "In a LEFT JOIN, what values appear in the right table's columns when no match exists?", a: "NULL values for every column from the right table." },
+          { q: "Where should you filter the right-hand table in a LEFT JOIN without dropping unmatched left rows?", a: "Inside the ON clause rather than the WHERE clause." }
+        ]
       }
     };
 
+    let currentQuiz = [];
     const settingsPanel = document.getElementById("settingsPanel");
     const apiKeyInput = document.getElementById("apiKeyInput");
     const statusText = document.getElementById("statusText");
+    const noKeyNotice = document.getElementById("noKeyNotice");
+    const resultsSection = document.getElementById("resultsSection");
 
-    // Load saved key if present
     apiKeyInput.value = localStorage.getItem("gemini_api_key") || "";
 
     document.getElementById("toggleSettingsBtn").onclick = () => {
@@ -178,20 +265,57 @@
 
     document.getElementById("saveKeyBtn").onclick = () => {
       localStorage.setItem("gemini_api_key", apiKeyInput.value.trim());
+      noKeyNotice.classList.add("hidden");
       statusText.textContent = apiKeyInput.value.trim()
-        ? "API key saved locally in browser."
+        ? "API key saved locally in browser. Ready for any custom topic!"
         : "API key cleared; running in sample demo mode.";
       settingsPanel.classList.add("hidden");
     };
 
-    function loadSample(key) {
-      const sample = SAMPLES[key];
-      document.getElementById("topicInput").value = sample.text;
-      renderResults(sample.feynman, sample.traps, sample.quiz);
-      statusText.textContent = "Loaded sample breakdown (works with zero API setup).";
+    document.getElementById("topicInput").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        analyzeTopic();
+      }
+    });
+
+    function openKeyPrompt() {
+      settingsPanel.classList.remove("hidden");
+      apiKeyInput.focus();
     }
 
-    function renderResults(feynman, traps, quizItems) {
+    function clearAll() {
+      document.getElementById("topicInput").value = "";
+      resultsSection.classList.add("hidden");
+      noKeyNotice.classList.add("hidden");
+      statusText.textContent = "Cleared. Paste a topic or pick a 1-click sample below.";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function loadSample(key, badgeLabel = "Built-in Sample") {
+      const sample = SAMPLES[key];
+      noKeyNotice.classList.add("hidden");
+      document.getElementById("topicInput").value = sample.text;
+      renderResults(sample.feynman, sample.traps, sample.quiz, badgeLabel);
+      statusText.textContent = "Loaded instant breakdown (works with zero API key).";
+    }
+
+    function matchBuiltInSample(query) {
+      const lower = query.toLowerCase();
+      for (const key in SAMPLES) {
+        if (SAMPLES[key].text.trim().toLowerCase() === lower) return key;
+        if (SAMPLES[key].keywords.some((kw) => lower.includes(kw))) return key;
+      }
+      return null;
+    }
+
+    function renderResults(feynman, traps, quizItems, badgeLabel) {
+      currentQuiz = quizItems;
+      document.getElementById("sourceBadge").textContent = badgeLabel;
       document.getElementById("feynmanOutput").textContent = feynman;
       document.getElementById("trapsOutput").textContent = traps;
 
@@ -201,13 +325,14 @@
         const details = document.createElement("details");
         details.className = "bg-slate-950 border border-slate-800 rounded-xl p-3";
         details.innerHTML = `
-          <summary class="cursor-pointer font-medium text-slate-200">Q${idx + 1}: ${item.q}</summary>
-          <p class="mt-2 text-xs text-emerald-300 border-t border-slate-800 pt-2">Answer: ${item.a}</p>
+          <summary class="cursor-pointer font-medium text-slate-200">Q${idx + 1}: ${escapeHtml(item.q)}</summary>
+          <p class="mt-2 text-xs text-emerald-300 border-t border-slate-800 pt-2">Answer: ${escapeHtml(item.a)}</p>
         `;
         quizContainer.appendChild(details);
       });
 
-      document.getElementById("resultsSection").classList.remove("hidden");
+      resultsSection.classList.remove("hidden");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     async function analyzeTopic() {
@@ -215,22 +340,25 @@
       const level = document.getElementById("levelSelect").value;
       const apiKey = (apiKeyInput.value || localStorage.getItem("gemini_api_key") || "").trim();
 
+      // Always clear previous output immediately so stale results never mislead the user
+      resultsSection.classList.add("hidden");
+      noKeyNotice.classList.add("hidden");
+
       if (!input) {
-        statusText.textContent = "Paste a topic or click one of the 3 sample buttons above.";
+        statusText.textContent = "Paste a topic above or click one of the 6 sample buttons below.";
         return;
       }
 
-      // Check if input matches a built-in sample when no key is set
-      for (const key in SAMPLES) {
-        if (SAMPLES[key].text.trim() === input && !apiKey) {
-          loadSample(key);
+      if (!apiKey) {
+        const matchedKey = matchBuiltInSample(input);
+        if (matchedKey) {
+          const sample = SAMPLES[matchedKey];
+          renderResults(sample.feynman, sample.traps, sample.quiz, "Instant Topic Match");
+          statusText.textContent = "Matched built-in topic! Add a free Gemini key above for any custom prompt.";
           return;
         }
-      }
-
-      if (!apiKey) {
-        statusText.textContent = "No API key set — showing sample mode. Click 'API Key (Optional)' above to enable live custom prompts.";
-        settingsPanel.classList.remove("hidden");
+        noKeyNotice.classList.remove("hidden");
+        statusText.textContent = "Custom topic paused — add a free Gemini API key or try a sample below.";
         return;
       }
 
@@ -271,7 +399,7 @@ Return ONLY valid JSON with this exact structure (no markdown code fences):
 
         const rawText = data.candidates[0].content.parts[0].text;
         const parsed = JSON.parse(rawText);
-        renderResults(parsed.feynman, parsed.traps, parsed.quiz || []);
+        renderResults(parsed.feynman, parsed.traps, parsed.quiz || [], "Live Gemini AI");
         statusText.textContent = "Done! Click any quiz question below to check your answer.";
       } catch (err) {
         statusText.textContent = "Error: " + err.message;
@@ -282,14 +410,21 @@ Return ONLY valid JSON with this exact structure (no markdown code fences):
     }
 
     function copyResults() {
+      const quizText = currentQuiz
+        .map((item, i) => `Q${i + 1}: ${item.q}\nAnswer: ${item.a}`)
+        .join("\n\n");
+
       const text = [
-        "=== PLAIN-ENGLISH BREAKDOWN ===",
+        "=== 1. PLAIN-ENGLISH BREAKDOWN ===",
         document.getElementById("feynmanOutput").textContent,
-        "\n=== EXAM & BUG TRAPS ===",
-        document.getElementById("trapsOutput").textContent
+        "\n=== 2. EXAM & BUG TRAPS ===",
+        document.getElementById("trapsOutput").textContent,
+        "\n=== 3. ACTIVE-RECALL SELF-TEST ===",
+        quizText
       ].join("\n");
+
       navigator.clipboard.writeText(text);
-      statusText.textContent = "Study notes copied to clipboard!";
+      statusText.textContent = "Full study sheet copied to clipboard!";
     }
   </script>
 </body>
