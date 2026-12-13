@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="ConceptCracker — An engineering concept-deconstruction studio that turns dense code snippets, notes, and formulas into calm, structured mental models."
+  />
+  <title>ConceptCracker — Engineering Deconstruction Studio</title>
+
+  <!-- Editorial & Technical Typography (Oxford Botanical Pairing) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-workbench" class="skip-link">Skip to workspace</a>
+
+  <!-- =======================================================================
+       TOP NAVIGATION BAR
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" aria-label="ConceptCracker Home">
+        <span class="brand-mark" aria-hidden="true">
+          <!-- Minimal geometric leaf-and-bracket monogram -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3C7.5 3 4 6.5 4 11c0 4.5 3.5 8 8 10 4.5-2 8-5.5 8-10 0-4.5-3.5-8-8-8Z" />
+            <path d="M12 3v18" />
+            <path d="M12 10l4-2.5" />
+            <path d="M12 14l-4-2.5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Concept<em>Cracker</em></span>
+          <span class="brand-tagline">Engineering Deconstruction Studio</span>
+        </span>
+      </a>
+
+      <nav class="topbar-actions" aria-label="Workspace controls">
+        <button
+          type="button"
+          id="vault-toggle-btn"
+          class="btn-ghost"
+          aria-expanded="false"
+          aria-controls="vault-drawer"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+          <span>Study Vault</span>
+          <span id="vault-count" class="badge-count">0</span>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="btn-ghost btn-theme"
+          aria-label="Switch between Warm Paper light mode and Midnight Study dark mode"
+          title="Toggle Warm Paper / Midnight Study"
+        >
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <span id="theme-label" class="theme-label">Midnight</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN TWO-PANE WORKBENCH
+       ======================================================================= -->
+  <main id="main-workbench" class="workbench">
+    <!-- LEFT PANE: FRICTIONLESS CAPTURE -->
+    <section class="pane pane-capture" aria-labelledby="capture-heading">
+      <div class="pane-header">
+        <div>
+          <h1 id="capture-heading" class="pane-title">Source Material</h1>
+          <p class="pane-subtitle">Paste code, lecture notes, derivations, or error logs.</p>
+        </div>
+        <span id="input-tag" class="tag-pill tag-pill--botanical" aria-live="polite">
+          Auto-Detect
+        </span>
+      </div>
+
+      <!-- One-click examples for instant student & judge testing -->
+      <div class="sample-bar" aria-label="Try a sample snippet">
+        <span class="sample-label">Try an example:</span>
+        <div class="sample-chips">
+          <button type="button" class="sample-chip" data-sample="c-pointers">C · Pointer Swap</button>
+          <button type="button" class="sample-chip" data-sample="java-recursion">Java · Recursion Tree</button>
+          <button type="button" class="sample-chip" data-sample="full-adder">Logic · Full Adder</button>
+        </div>
+      </div>
+
+      <!-- Input Editor Shell -->
+      <div class="editor-shell">
+        <label for="concept-input" class="sr-only">Paste code snippet or engineering concept</label>
+        <textarea
+          id="concept-input"
+          class="editor-textarea"
+          rows="11"
+          spellcheck="false"
+          placeholder="Example:
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+Or paste a paragraph from your lecture slides, a theorem, or a stack trace..."
+        ></textarea>
+
+        <div class="editor-footer">
+          <span id="char-count" class="char-count">0 characters</span>
+          <button type="button" id="clear-input-btn" class="btn-text-sm">
+            Clear editor
+          </button>
+        </div>
+      </div>
+
+      <!-- Depth Calibration Control -->
+      <fieldset class="depth-section">
+        <legend class="section-label">Depth Calibration</legend>
+        <div class="depth-segmented" role="radiogroup" aria-label="Explanation depth">
+          <button
+            type="button"
+            class="depth-option is-active"
+            role="radio"
+            aria-checked="true"
+            data-depth="intuitive"
+          >
+            Intuitive
+          </button>
+          <button
+            type="button"
+            class="depth-option"
+            role="radio"
+            aria-checked="false"
+            data-depth="exam"
+          >
+            Exam-Ready
+          </button>
+          <button
+            type="button"
+            class="depth-option"
+            role="radio"
+            aria-checked="false"
+            data-depth="systems"
+          >
+            Deep Systems
+          </button>
+        </div>
+        <p id="depth-hint" class="depth-hint">
+          Analogy-first plain English for building a clear mental model from scratch.
+        </p>
+      </fieldset>
+
+      <!-- Inline Accessible Error Banner (Icon + Oxford Burgundy) -->
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <svg class="icon error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <p id="error-message" class="error-text">
+          Please paste a code snippet or concept note before deconstructing.
+        </p>
+      </div>
+
+      <!-- Primary CTA (10% Burnished Bronze Accent) -->
+      <div class="action-row">
+        <button type="button" id="deconstruct-btn" class="btn-primary">
+          <span class="btn-primary-label">Deconstruct Concept</span>
+          <span class="kbd-hint" aria-hidden="true">
+            <kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: STRUCTURED 4-TAB DECONSTRUCTION STUDIO -->
+    <section class="pane pane-studio" aria-labelledby="concept-title">
+      <!-- Studio Header -->
+      <div class="studio-header">
+        <div class="studio-heading-group">
+          <div class="studio-meta">
+            <span id="concept-category" class="tag-pill tag-pill--subtle">Ready to analyze</span>
+            <span id="concept-depth-badge" class="tag-pill tag-pill--botanical" hidden>Intuitive Mode</span>
+          </div>
+          <h2 id="concept-title" class="studio-title">Concept Deconstruction Sheet</h2>
+        </div>
+
+        <div class="studio-actions" aria-label="Export and save options">
+          <button type="button" id="btn-copy-md" class="btn-secondary" disabled title="Copy formatted Markdown for Notion or Obsidian">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span>Copy MD</span>
+          </button>
+
+          <button type="button" id="btn-save-vault" class="btn-secondary" disabled title="Save to local Study Vault">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+            </svg>
+            <span>Save</span>
+          </button>
+
+          <button type="button" id="btn-print" class="btn-icon" disabled aria-label="Print study sheet" title="Print clean study sheet">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect width="12" height="8" x="6" y="14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Layer Tab Navigation -->
+      <div class="tab-bar" role="tablist" aria-label="Deconstruction layers">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          role="tab"
+          id="tab-intuition"
+          aria-selected="true"
+          aria-controls="panel-intuition"
+          data-tab="intuition"
+        >
+          <span class="tab-index">01</span>
+          <span>Core Intuition</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-trace"
+          aria-selected="false"
+          aria-controls="panel-trace"
+          data-tab="trace"
+        >
+          <span class="tab-index">02</span>
+          <span>Step-by-Step Trace</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-traps"
+          aria-selected="false"
+          aria-controls="panel-traps"
+          data-tab="traps"
+        >
+          <span class="tab-index">03</span>
+          <span>Traps &amp; Edge Cases</span>
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-recall"
+          aria-selected="false"
+          aria-controls="panel-recall"
+          data-tab="recall"
+        >
+          <span class="tab-index">04</span>
+          <span>Quick Check</span>
+        </button>
+      </div>
+
+      <!-- Studio Content Viewport -->
+      <div class="studio-body">
+        <!-- STATE A: CALM WELCOME / EMPTY STATE -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-emblem" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+          </div>
+          <h3 class="empty-title">Turn dense syntax into durable understanding.</h3>
+          <p class="empty-desc">
+            Paste any confusing code snippet, algorithm, or engineering note on the left—or choose a sample—to break it down across four focused study layers.
+          </p>
+
+          <ol class="empty-pillars">
+            <li class="pillar-item">
+              <span class="pillar-num">01</span>
+              <div>
+                <strong>Core Intuition</strong>
+                <p>Plain-English summary anchored in a concrete real-world mental model.</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-num">02</span>
+              <div>
+                <strong>Step-by-Step Trace</strong>
+                <p>Sequential walkthrough showing exactly how values and states evolve.</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-num">03</span>
+              <div>
+                <strong>Traps &amp; Edge Cases</strong>
+                <p>Exam pitfalls, pointer or boundary hazards, and time/space trade-offs.</p>
+              </div>
+            </li>
+            <li class="pillar-item">
+              <span class="pillar-num">04</span>
+              <div>
+                <strong>Quick Check</strong>
+                <p>Active-recall questions with hidden solutions to verify mastery.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- STATE B: RESTRAINED LOADING SKELETON -->
+        <div id="loading-state" class="loading-state" aria-live="polite" hidden>
+          <p class="loading-label">Deconstructing structure &amp; tracing execution…</p>
+          <div class="skeleton-line skeleton-line--title"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-line--short"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <!-- STATE C: POPULATED 4-TAB OUTPUT PANELS
+             (Remove the `hidden` attribute temporarily to preview all styled components) -->
+        <div id="output-panels" class="output-panels" hidden>
+          <!-- TAB 01: CORE INTUITION -->
+          <article
+            id="panel-intuition"
+            class="tab-panel is-active"
+            role="tabpanel"
+            aria-labelledby="tab-intuition"
+          >
+            <div class="prose-block" id="render-intuition">
+              <p class="intuition-lead">
+                Instead of copying two variables into a function and swapping temporary clones, pointer-based swapping passes the exact memory addresses so the function modifies the original values directly in memory.
+              </p>
+
+              <div class="mental-model-card">
+                <span class="callout-label">Mental Model</span>
+                <p>
+                  Think of variables as locked campus lockers and pointers as slips of paper with locker numbers written on them. Passing pointers hands your friend the locker numbers—not photocopies of the books inside—so when they swap the contents, your actual lockers change.
+                </p>
+              </div>
+
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span class="code-lang">C · Annotated Key Idea</span>
+                  <button type="button" class="code-copy-btn">Copy</button>
+                </div>
+                <pre><code>int temp = *a;  // Read value stored AT address a
+*a = *b;        // Overwrite locker a with locker b's content
+*b = temp;      // Place saved value into locker b</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <!-- TAB 02: STEP-BY-STEP TRACE -->
+          <article
+            id="panel-trace"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-trace"
+            hidden
+          >
+            <div class="prose-block">
+              <ol class="trace-list" id="render-trace">
+                <li class="trace-step">
+                  <span class="trace-step-num">01</span>
+                  <div class="trace-step-body">
+                    <h4 class="trace-step-title">Receive Memory Addresses</h4>
+                    <code class="trace-step-code">swap(&amp;x, &amp;y) → a = 0x100, b = 0x104</code>
+                    <p class="trace-step-note">
+                      The caller uses the address-of operator <code>&amp;</code> so <code>a</code> and <code>b</code> hold locations rather than raw integers.
+                    </p>
+                  </div>
+                </li>
+                <li class="trace-step">
+                  <span class="trace-step-num">02</span>
+                  <div class="trace-step-body">
+                    <h4 class="trace-step-title">Preserve First Value</h4>
+                    <code class="trace-step-code">int temp = *a; // temp = 10</code>
+                    <p class="trace-step-note">
+                      Dereferencing <code>*a</code> fetches the integer sitting at <code>0x100</code> before it gets overwritten.
+                    </p>
+                  </div>
+                </li>
+                <li class="trace-step">
+                  <span class="trace-step-num">03</span>
+                  <div class="trace-step-body">
+                    <h4 class="trace-step-title">Complete In-Place Exchange</h4>
+                    <code class="trace-step-code">*a = *b; *b = temp; // x = 20, y = 10</code>
+                    <p class="trace-step-note">
+                      Both original caller variables now hold swapped values once the function frame exits.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </article>
+
+          <!-- TAB 03: TRAPS & EDGE CASES -->
+          <article
+            id="panel-traps"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-traps"
+            hidden
+          >
+            <div class="prose-block">
+              <div class="complexity-strip" id="render-complexity">
+                <div class="complexity-item">
+                  <span class="complexity-label">Time Complexity</span>
+                  <span class="complexity-value">O(1)</span>
+                </div>
+                <div class="complexity-item">
+                  <span class="complexity-label">Auxiliary Space</span>
+                  <span class="complexity-value">O(1)</span>
+                </div>
+                <div class="complexity-item">
+                  <span class="complexity-label">Core Paradigm</span>
+                  <span class="complexity-value">Call by Reference</span>
+                </div>
+              </div>
+
+              <div class="trap-list" id="render-traps">
+                <div class="trap-card">
+                  <div class="trap-card-header">
+                    <span class="trap-badge">Exam Trap</span>
+                    <h4 class="trap-title">Null Pointer Dereference</h4>
+                  </div>
+                  <p>
+                    Calling <code>swap(NULL, &amp;y)</code> immediately triggers a segmentation fault when <code>*a</code> executes.
+                  </p>
+                  <p class="trap-fix">
+                    <strong>Guardrail:</strong> Check <code>if (!a || !b) return;</code> before dereferencing in production or lab code.
+                  </p>
+                </div>
+
+                <div class="trap-card">
+                  <div class="trap-card-header">
+                    <span class="trap-badge">Common Mistake</span>
+                    <h4 class="trap-title">Swapping Local Pointers Instead of Values</h4>
+                  </div>
+                  <p>
+                    Writing <code>int *temp = a; a = b; b = temp;</code> only swaps the local pointer copies inside <code>swap()</code> and leaves caller variables untouched.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- TAB 04: QUICK CHECK (ACTIVE RECALL) -->
+          <article
+            id="panel-recall"
+            class="tab-panel"
+            role="tabpanel"
+            aria-labelledby="tab-recall"
+            hidden
+          >
+            <div class="prose-block">
+              <p class="recall-intro">
+                Test your understanding before moving on. Formulate your answer mentally, then reveal the explanation to check yourself.
+              </p>
+
+              <div class="recall-list" id="render-recall">
+                <div class="recall-card">
+                  <span class="recall-q-num">Question 01</span>
+                  <p class="recall-question">
+                    What happens if you pass the exact same address twice, as in <code>swap(&amp;x, &amp;x)</code>?
+                  </p>
+                  <button type="button" class="recall-reveal-btn" aria-expanded="false">
+                    Reveal Explanation
+                  </button>
+                  <div class="recall-answer" hidden>
+                    <span class="recall-verified-tag">Verified Answer</span>
+                    <p>
+                      With a temporary variable <code>temp</code>, self-swapping is completely safe—<code>x</code> keeps its original value. By contrast, the classic XOR-swap trick breaks on <code>swap(&amp;x, &amp;x)</code> and zeroes out <code>x</code>!
+                    </p>
+                  </div>
+                </div>
+
+                <div class="recall-card">
+                  <span class="recall-q-num">Question 02</span>
+                  <p class="recall-question">
+                    Why can't C swap two caller variables using <code>void swap(int a, int b)</code> without pointers?
+                  </p>
+                  <button type="button" class="recall-reveal-btn" aria-expanded="false">
+                    Reveal Explanation
+                  </button>
+                  <div class="recall-answer" hidden>
+                    <span class="recall-verified-tag">Verified Answer</span>
+                    <p>
+                      C passes all arguments by value. Without pointers, the function receives independent copies on its own stack frame, which are discarded the moment the function returns.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       SLIDE-OVER STUDY VAULT DRAWER (Local Storage Phase 1 -> Cloud Phase 3)
+       ======================================================================= -->
+  <div id="vault-backdrop" class="vault-backdrop" hidden></div>
+  <aside
+    id="vault-drawer"
+    class="vault-drawer"
+    aria-label="Saved Study Vault"
+    aria-hidden="true"
+  >
+    <div class="vault-header">
+      <div>
+        <h2 class="vault-title">Study Vault</h2>
+        <p class="vault-subtitle">Saved concepts stored locally on this device.</p>
+      </div>
+      <button type="button" id="vault-close-btn" class="btn-icon" aria-label="Close Study Vault">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="vault-list" class="vault-list">
+      <div class="vault-empty">
+        <p>No concepts saved yet.</p>
+        <span>Deconstruct a snippet and click <strong>Save</strong> to build your personal revision archive.</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       SUBTLE FOOTER & TOAST NOTIFICATION
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>ConceptCracker · Oxford Botanical Edition</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <span>Powered by Nebius Token Factory</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
