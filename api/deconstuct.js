@@ -9,41 +9,39 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "No input provided" });
   }
 
-  const apiKey = process.env.NEBIUS_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: "Missing NEBIUS_API_KEY in Vercel environment variables" });
+    return res.status(500).json({ error: "Missing GEMINI_API_KEY in Vercel environment variables" });
   }
 
-  const model = body.model || "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+  const model = "gemini-2.5-flash";
   const depth = body.depth || "Exam-Ready";
   const start = Date.now();
 
+  const prompt = `You are an engineering tutor (${depth} mode). Analyze this input and return ONLY valid JSON with keys: intuition, trace, traps, quiz.
+
+Input:
+"""${userText}"""`;
+
   try {
-    const response = await fetch("https://api.tokenfactory.nebius.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content: `You are an engineering tutor (${depth} mode). Return valid JSON with keys: intuition, trace, traps, quiz.`
-          },
-          { role: "user", content: userText }
-        ]
-      })
-    });
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      }
+    );
 
     const data = await response.json();
     if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || "Nebius API error" });
+      return res.status(response.status).json({ error: data.error?.message || "Gemini API error" });
     }
 
-    const rawContent = data.choices?.[0]?.message?.content || "";
+    const rawContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const latencyMs = Date.now() - start;
 
     return res.status(200).json({
