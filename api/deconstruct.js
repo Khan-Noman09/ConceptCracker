@@ -20,12 +20,42 @@ export default async function handler(req, res) {
   const model = "gemini-3.5-flash-lite";
   const start = Date.now();
 
-  const prompt = `You are an engineering tutor (${depth} mode, topic type: ${detectedTag}).
-Deconstruct this input and return ONLY valid JSON with these exact keys:
-- "summary": clear plain-English explanation and mental model (2-3 paragraphs)
-- "trace": array of step-by-step execution or reasoning strings
-- "traps": array of common exam mistakes, edge cases, or bugs
-- "quiz": array of 2 objects, each with "question" and "answer"
+  const prompt = `You are an engineering tutor (${depth} mode, category: ${detectedTag}).
+Deconstruct the input below and return ONLY valid JSON matching this exact schema:
+{
+  "title": "Short 3-6 word concept title",
+  "category": "${detectedTag}",
+  "intuition": {
+    "summary": "Clear 2-paragraph plain-English explanation of how this works.",
+    "mentalModel": "Concrete real-world analogy or mental model in 2-3 sentences.",
+    "annotatedCode": {
+      "language": "Language or topic label (e.g. Digital Logic, C, Java)",
+      "snippet": "Clean key snippet or equation with brief inline comments"
+    }
+  },
+  "trace": [
+    { "title": "Step 1 title", "code": "Step 1 expression or line", "note": "What happens in this step" },
+    { "title": "Step 2 title", "code": "Step 2 expression or line", "note": "What happens in this step" },
+    { "title": "Step 3 title", "code": "Step 3 expression or line", "note": "Final outcome or state" }
+  ],
+  "complexity": {
+    "time": "Time complexity or gate delay (or N/A)",
+    "space": "Space complexity or hardware cost (or N/A)",
+    "paradigm": "Core engineering principle or paradigm"
+  },
+  "traps": [
+    {
+      "badge": "Exam Trap",
+      "title": "Common mistake title",
+      "explanation": "Why students or engineers get tripped up here",
+      "fix": "How to avoid or fix it"
+    }
+  ],
+  "recall": [
+    { "question": "Active-recall question 1", "answer": "Concise model answer 1" },
+    { "question": "Active-recall question 2", "answer": "Concise model answer 2" }
+  ]
+}
 
 Input:
 """${input}"""`;
@@ -49,30 +79,11 @@ Input:
     }
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    let parsed = {};
-    try {
-      parsed = JSON.parse(rawText);
-    } catch {
-      parsed = { summary: rawText };
-    }
-
-    const summaryText =
-      parsed.summary ||
-      parsed.intuition ||
-      parsed.coreIntuition ||
-      parsed.core_intuition ||
-      parsed.explanation ||
-      rawText;
+    const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const parsed = JSON.parse(cleaned);
 
     return res.status(200).json({
       ...parsed,
-      summary: summaryText,
-      intuition: summaryText,
-      coreIntuition: summaryText,
-      core_intuition: summaryText,
-      trace: parsed.trace || parsed.stepByStepTrace || [],
-      traps: parsed.traps || parsed.trapsAndEdgeCases || [],
-      quiz: parsed.quiz || parsed.quickCheck || [],
       model,
       latencyMs: Date.now() - start
     });
