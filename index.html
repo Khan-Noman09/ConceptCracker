@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ConceptCracker v1.1 — Feynman Explainer & Exam Trap Finder</title>
+  <title>ConceptCracker v2.1 — Feynman Explainer & Exam Trap Finder</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
@@ -13,16 +13,21 @@
     <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold tracking-tight text-emerald-400">
-          ConceptCracker <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 ml-1">v1.1</span>
+          ConceptCracker <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 ml-1">v2.1</span>
         </h1>
         <p class="text-xs text-slate-400 mt-0.5">Turn confusing code or lecture notes into plain English, exam traps &amp; recall quizzes.</p>
       </div>
-      <button
-        id="toggleSettingsBtn"
-        class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:border-emerald-500 text-slate-200 transition"
-      >
-        API Key (Optional)
-      </button>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-medium">
+          No Key Needed for Samples
+        </span>
+        <button
+          id="toggleSettingsBtn"
+          class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:border-emerald-500 text-slate-300 transition"
+        >
+          Custom AI Key
+        </button>
+      </div>
     </div>
 
     <!-- Collapsible API Key Bar (No Login Wall) -->
@@ -31,7 +36,7 @@
         <input
           id="apiKeyInput"
           type="password"
-          placeholder="Paste free Google Gemini API key for any custom topic..."
+          placeholder="Optional: Paste free Google Gemini API key for custom prompts..."
           class="w-full sm:flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
         />
         <button
@@ -42,9 +47,9 @@
         </button>
       </div>
       <p class="max-w-4xl mx-auto text-[11px] text-slate-400 mt-1.5">
-        Stored only in your browser's localStorage. Get a free key at
+        Only needed for arbitrary custom topics (stored locally in your browser). Get a free key at
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-emerald-400 underline hover:text-emerald-300">Google AI Studio</a>,
-        or use the 6 instant samples below without any key.
+        or click any of the 6 instant samples below with zero setup.
       </p>
     </div>
   </header>
@@ -77,12 +82,12 @@
       <textarea
         id="topicInput"
         rows="5"
-        placeholder="Paste C/Java/Python code or type a topic (e.g., recursion in Python, C pointers, Java HashMap)..."
+        placeholder="Paste C/Java/Python code or type a topic (e.g., recursion in Python, C pointers, binary search)..."
         class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
       ></textarea>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <span id="statusText" class="text-xs text-slate-400">Tip: Press Ctrl+Enter to analyze, or click a 1-click sample below.</span>
+        <span id="statusText" class="text-xs text-slate-400">Tip: Click any 1-click sample below (zero setup) or press Ctrl+Enter to analyze.</span>
         <button
           id="analyzeBtn"
           onclick="analyzeTopic()"
@@ -95,13 +100,11 @@
 
     <!-- Prominent Notice When Custom Input Needs an API Key -->
     <section id="noKeyNotice" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-amber-300">Custom Live AI Requires a Free Gemini API Key</h2>
-          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            Your custom topic wasn't ignored—live generation for arbitrary prompts runs directly from your browser using your own free key (no backend account required).
-          </p>
-        </div>
+      <div>
+        <h2 class="text-sm font-bold text-amber-300">Custom Live AI Requires a Free Gemini API Key</h2>
+        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+          All 6 sample buttons below work immediately without a key. For arbitrary custom prompts, paste your own free Gemini API key so requests run directly from your browser without a login wall.
+        </p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button
@@ -124,7 +127,7 @@
 
     <!-- Quick Sample Presets (Zero Setup) -->
     <section class="space-y-2">
-      <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">1-Click Test Samples (No API Key Needed):</span>
+      <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">1-Click Test Samples (Works Instantly — No Key Needed):</span>
       <div class="flex flex-wrap gap-2">
         <button onclick="loadSample('c_pointers')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
           C Pointers &amp; Memory
@@ -159,6 +162,12 @@
         </button>
       </div>
 
+      <!-- Visible Reference Snippet / Topic (Fixes scrolling/guessing during quiz) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Reference Snippet / Topic</h3>
+        <pre id="snippetOutput" class="text-xs sm:text-sm text-emerald-200 bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-x-auto font-mono whitespace-pre-wrap"></pre>
+      </div>
+
       <div class="grid md:grid-cols-2 gap-4">
         <!-- Card 1: Feynman Explanation -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
@@ -183,7 +192,7 @@
   </main>
 
   <footer class="max-w-4xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
-    ConceptCracker v1.1 &bull; Built solo for Merry Shipmas 2026 &bull; No login required
+    ConceptCracker v2.1 &bull; Built solo for Merry Shipmas 2026 &bull; No login required
   </footer>
 
   <script>
@@ -194,7 +203,7 @@
         feynman: "Think of computer memory as a row of numbered lockers. 'arr' is the locker number of the first item (10). A pointer 'p' simply stores that locker address instead of the value inside.\n\nWhen you write 'p + 2', C doesn't add 2 bytes—it jumps forward by 2 integer-sized lockers and opens locker #2, giving you 30.",
         traps: "• Uninitialized pointers (wild pointers) point to random memory and cause segmentation faults.\n• Writing '*p + 2' instead of '*(p + 2)' adds 2 to the value (10 + 2 = 12) instead of moving to the third element.\n• sizeof(arr) inside a function returns pointer size (8 bytes), not the full array size.",
         quiz: [
-          { q: "What does *(arr + 1) evaluate to in the snippet above?", a: "20 — it dereferences the second element of the array." },
+          { q: "In the reference snippet above, what does *(arr + 1) evaluate to?", a: "20 — it dereferences the second element of the array." },
           { q: "Why does p + 1 move by 4 bytes on most 64-bit systems instead of 1 byte?", a: "Pointer arithmetic scales automatically by sizeof(int), which is typically 4 bytes." }
         ]
       },
@@ -204,7 +213,7 @@
         feynman: "Recursion is like opening a set of Russian nesting dolls: you open each smaller doll until you reach the tiniest solid doll at the center (the base case), and only then can you close them back up in reverse order.\n\nEach function call pauses and waits on Python's 'call stack' until the smaller call below it finishes and returns.",
         traps: "• Forgetting the base case—or writing one that can never be reached (like n == 0 when n starts negative)—causes a RecursionError (stack overflow).\n• Python has a default recursion limit of ~1,000 frames, so deep linear recursion fails where a loop succeeds.\n• Mutating a default list argument (def f(arr=[])) across recursive calls shares the same list across every frame.",
         quiz: [
-          { q: "What happens if you swap print(n) and countdown(n - 1) in the snippet above?", a: "It prints 1, 2, 3... in ascending order because printing happens as the call stack unwinds." },
+          { q: "In countdown(n) above, what happens if you swap print(n) and countdown(n - 1)?", a: "It prints 1, 2, 3... in ascending order because printing happens as the call stack unwinds." },
           { q: "What are the two mandatory parts of every valid recursive function?", a: "A terminating base case and a recursive step that moves closer to that base case." }
         ]
       },
@@ -230,12 +239,12 @@
       },
       binary_search: {
         keywords: ["binary search", "mid", "low", "high", "sorted array"],
-        text: "int mid = low + (high - low) / 2;\nwhile (low <= high) { ... }",
-        feynman: "Binary search is like looking up a word in a physical dictionary: you open to the middle, see whether your target comes before or after, and throw away half the remaining pages on every single check.\n\nBecause each step cuts the search space in half, searching 1 million sorted items takes at most 20 comparisons.",
-        traps: "• Writing (low + high) / 2 in Java or C can overflow signed 32-bit int when low + high > 2,147,483,647—always use low + (high - low) / 2.\n• Off-by-one infinite loops when updating low = mid or high = mid instead of mid + 1 / mid - 1.\n• Running binary search on an unsorted array silently returns wrong answers without throwing an error.",
+        text: "int binarySearch(int arr[], int n, int target) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2; // Recompute inside loop!\n        if (arr[mid] == target) return mid;\n        else if (arr[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+        feynman: "Binary search cuts a sorted array in half on every check. Notice that 'mid' must be recalculated inside the while loop on every pass as 'low' and 'high' shrink.\n\nTwo-element trace — arr = [10, 20], target = 20:\n• Pass 1: low = 0, high = 1 -> mid = 0 + (1 - 0) / 2 = 0. arr[0] is 10 (< 20), so low moves to mid + 1 = 1.\n• Pass 2: low = 1, high = 1 -> mid = 1 + (1 - 1) / 2 = 1. arr[1] is 20 (== 20) -> returns index 1!",
+        traps: "• Computing 'mid' once before the while loop instead of inside it leaves mid stuck on the first index and causes an infinite loop.\n• Writing (low + high) / 2 can overflow signed 32-bit int when low + high > 2,147,483,647—always use low + (high - low) / 2.\n• Updating low = mid or high = mid instead of mid + 1 / mid - 1 causes an infinite loop on 2-element subarrays.",
         quiz: [
-          { q: "Why do we write low + (high - low) / 2 instead of (low + high) / 2?", a: "To prevent integer overflow when low and high are large positive integers." },
-          { q: "What precondition must hold before applying standard binary search?", a: "The search space must be sorted (or monotonic)." }
+          { q: "In the two-element trace arr = [10, 20] searching for 20, what happens if mid is NOT recomputed inside the while loop?", a: "mid stays 0 forever, repeatedly checking arr[0] == 10 in an infinite loop." },
+          { q: "Why do we write low + (high - low) / 2 instead of (low + high) / 2?", a: "To prevent 32-bit signed integer overflow when low and high are large positive integers." }
         ]
       },
       sql_joins: {
@@ -244,7 +253,7 @@
         feynman: "Think of two spreadsheets: Students on the left and Enrollments on the right.\n\nAn INNER JOIN keeps only rows that appear in BOTH sheets. A LEFT JOIN keeps every single student from the left sheet—and if a student hasn't enrolled in any course yet, SQL simply fills the right-side columns with NULL.",
         traps: "• Putting a filter on the right table inside the WHERE clause (e.g., WHERE c.grade = 'A') accidentally turns a LEFT JOIN into an INNER JOIN by filtering out NULL rows.\n• Joining on non-unique columns creates duplicate rows (Cartesian explosion) that inflate COUNT() and SUM().\n• Comparing NULL with '=' instead of 'IS NULL' always evaluates to unknown/false.",
         quiz: [
-          { q: "In a LEFT JOIN, what values appear in the right table's columns when no match exists?", a: "NULL values for every column from the right table." },
+          { q: "In the LEFT JOIN query above, what values appear in c.course_name when a student has no enrollments?", a: "NULL values for every column from the right table." },
           { q: "Where should you filter the right-hand table in a LEFT JOIN without dropping unmatched left rows?", a: "Inside the ON clause rather than the WHERE clause." }
         ]
       }
@@ -268,7 +277,7 @@
       noKeyNotice.classList.add("hidden");
       statusText.textContent = apiKeyInput.value.trim()
         ? "API key saved locally in browser. Ready for any custom topic!"
-        : "API key cleared; running in sample demo mode.";
+        : "API key cleared; running in instant sample mode.";
       settingsPanel.classList.add("hidden");
     };
 
@@ -300,7 +309,7 @@
       const sample = SAMPLES[key];
       noKeyNotice.classList.add("hidden");
       document.getElementById("topicInput").value = sample.text;
-      renderResults(sample.feynman, sample.traps, sample.quiz, badgeLabel);
+      renderResults(sample.text, sample.feynman, sample.traps, sample.quiz, badgeLabel);
       statusText.textContent = "Loaded instant breakdown (works with zero API key).";
     }
 
@@ -313,9 +322,10 @@
       return null;
     }
 
-    function renderResults(feynman, traps, quizItems, badgeLabel) {
+    function renderResults(snippetText, feynman, traps, quizItems, badgeLabel) {
       currentQuiz = quizItems;
       document.getElementById("sourceBadge").textContent = badgeLabel;
+      document.getElementById("snippetOutput").textContent = snippetText;
       document.getElementById("feynmanOutput").textContent = feynman;
       document.getElementById("trapsOutput").textContent = traps;
 
@@ -340,7 +350,6 @@
       const level = document.getElementById("levelSelect").value;
       const apiKey = (apiKeyInput.value || localStorage.getItem("gemini_api_key") || "").trim();
 
-      // Always clear previous output immediately so stale results never mislead the user
       resultsSection.classList.add("hidden");
       noKeyNotice.classList.add("hidden");
 
@@ -353,7 +362,7 @@
         const matchedKey = matchBuiltInSample(input);
         if (matchedKey) {
           const sample = SAMPLES[matchedKey];
-          renderResults(sample.feynman, sample.traps, sample.quiz, "Instant Topic Match");
+          renderResults(sample.text, sample.feynman, sample.traps, sample.quiz, "Instant Topic Match");
           statusText.textContent = "Matched built-in topic! Add a free Gemini key above for any custom prompt.";
           return;
         }
@@ -399,7 +408,7 @@ Return ONLY valid JSON with this exact structure (no markdown code fences):
 
         const rawText = data.candidates[0].content.parts[0].text;
         const parsed = JSON.parse(rawText);
-        renderResults(parsed.feynman, parsed.traps, parsed.quiz || [], "Live Gemini AI");
+        renderResults(input, parsed.feynman, parsed.traps, parsed.quiz || [], "Live Gemini AI");
         statusText.textContent = "Done! Click any quiz question below to check your answer.";
       } catch (err) {
         statusText.textContent = "Error: " + err.message;
@@ -415,7 +424,9 @@ Return ONLY valid JSON with this exact structure (no markdown code fences):
         .join("\n\n");
 
       const text = [
-        "=== 1. PLAIN-ENGLISH BREAKDOWN ===",
+        "=== REFERENCE SNIPPET / TOPIC ===",
+        document.getElementById("snippetOutput").textContent,
+        "\n=== 1. PLAIN-ENGLISH BREAKDOWN ===",
         document.getElementById("feynmanOutput").textContent,
         "\n=== 2. EXAM & BUG TRAPS ===",
         document.getElementById("trapsOutput").textContent,
