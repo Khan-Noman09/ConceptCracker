@@ -21,11 +21,11 @@ export default async function handler(req, res) {
   const start = Date.now();
 
   const prompt = `You are an engineering tutor (${depth} mode, topic type: ${detectedTag}).
-Deconstruct this input and return ONLY valid JSON with keys:
-- "intuition": clear plain-English explanation and mental model
-- "trace": step-by-step execution or reasoning walkthrough
+Deconstruct this input and return ONLY valid JSON with these exact keys:
+- "summary": clear plain-English explanation and mental model (2-3 paragraphs)
+- "trace": array of step-by-step execution or reasoning strings
 - "traps": array of common exam mistakes, edge cases, or bugs
-- "quiz": array of 2 active-recall questions with "question" and "answer"
+- "quiz": array of 2 objects, each with "question" and "answer"
 
 Input:
 """${input}"""`;
@@ -49,15 +49,30 @@ Input:
     }
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    let parsed;
+    let parsed = {};
     try {
       parsed = JSON.parse(rawText);
     } catch {
-      parsed = { raw: rawText };
+      parsed = { summary: rawText };
     }
+
+    const summaryText =
+      parsed.summary ||
+      parsed.intuition ||
+      parsed.coreIntuition ||
+      parsed.core_intuition ||
+      parsed.explanation ||
+      rawText;
 
     return res.status(200).json({
       ...parsed,
+      summary: summaryText,
+      intuition: summaryText,
+      coreIntuition: summaryText,
+      core_intuition: summaryText,
+      trace: parsed.trace || parsed.stepByStepTrace || [],
+      traps: parsed.traps || parsed.trapsAndEdgeCases || [],
+      quiz: parsed.quiz || parsed.quickCheck || [],
       model,
       latencyMs: Date.now() - start
     });
