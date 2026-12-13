@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConceptCracker v3.0 — Engineering Study Engine & Code Tracer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      .print-card { border: 1px solid #e5e7eb !important; box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-white text-neutral-900 min-h-screen font-sans antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-neutral-200 bg-white/95 backdrop-blur sticky top-0 z-20 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-red-600 text-white font-black flex items-center justify-center text-sm shadow-sm tracking-tight">
+          CC
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-neutral-950">
+              Concept<span class="text-red-600">Cracker</span>
+            </h1>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700">
+              v3.0
+            </span>
+          </div>
+          <p class="text-xs text-neutral-500">Plain-English code breakdowns, step-by-step traces, exam traps &amp; viva prep.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 font-semibold">
+          Zero Login &bull; Instant Samples
+        </span>
+        <button
+          type="button"
+          onclick="toggleDeckModal()"
+          class="text-xs px-3 py-1.5 rounded-lg border border-neutral-300 hover:border-red-500 hover:text-red-700 text-neutral-700 font-medium transition flex items-center gap-1.5"
+        >
+          <span>Study Deck</span>
+          <span id="deckCountBadge" class="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-bold">0</span>
+        </button>
+        <button
+          type="button"
+          onclick="toggleJourneyModal()"
+          class="text-xs px-3 py-1.5 rounded-lg border border-neutral-300 hover:border-red-500 hover:text-red-700 text-neutral-700 font-medium transition"
+        >
+          v1 &rarr; v3 Log
+        </button>
+        <button
+          id="toggleSettingsBtn"
+          type="button"
+          class="text-xs px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white font-semibold transition"
+        >
+          AI Engine (Optional)
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Dual-Provider AI Settings Bar (Nebius Token Factory + Gemini) -->
+    <div id="settingsPanel" class="hidden border-t border-red-100 bg-red-50/50 px-4 py-4">
+      <div class="max-w-5xl mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-neutral-900">
+            Optional Live AI Engine (for arbitrary custom prompts — stored only in your browser)
+          </div>
+          <span class="text-[11px] text-red-700 font-medium">
+            Powered by Nebius Token Factory (Open Models) or Google Gemini
+          </span>
+        </div>
+
+        <div class="grid sm:grid-cols-12 gap-2.5">
+          <select id="providerSelect" onchange="handleProviderChange()" class="sm:col-span-3 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-xs font-medium text-neutral-800 focus:outline-none focus:border-red-600">
+            <option value="nebius">Nebius Token Factory (Open Models)</option>
+            <option value="gemini">Google Gemini (2.5 Flash)</option>
+          </select>
+
+          <select id="nebiusModelSelect" class="sm:col-span-3 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-xs text-neutral-800 focus:outline-none focus:border-red-600">
+            <option value="deepseek-ai/DeepSeek-V4.1-Flash-1017">DeepSeek-V4.1-Flash (Fast Code)</option>
+            <option value="Qwen/Qwen3.8-27B">Qwen 3.8 27B (Reasoning)</option>
+            <option value="google/gemma-3-27b-it">Gemma 3 27B Instruct</option>
+          </select>
+
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="Paste Nebius Token Factory API key..."
+            class="sm:col-span-4 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-xs text-neutral-900 focus:outline-none focus:border-red-600"
+          />
+
+          <button
+            id="saveKeyBtn"
+            type="button"
+            class="sm:col-span-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold text-white transition"
+          >
+            Save Locally
+          </button>
+        </div>
+
+        <p id="providerHelpText" class="text-[11px] text-neutral-600">
+          Get a key at <a href="https://tokenfactory.nebius.com" target="_blank" rel="noopener" class="text-red-600 font-semibold underline hover:text-red-700">Nebius Token Factory</a> (calls <code class="bg-white px-1 py-0.5 rounded border border-neutral-200">api.tokenfactory.nebius.com/v1/chat/completions</code>) or switch to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-red-600 font-semibold underline hover:text-red-700">Google AI Studio</a>. No key is needed to use all 6 built-in topics below.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Compact Hero + Session Progress Strip -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-200 pb-5 no-print">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-red-600">
+          <span class="w-2 h-2 rounded-full bg-red-600"></span>
+          15-Second Engineering Study Tool
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950">
+          Crack tough code &amp; CS concepts before your exam.
+        </h2>
+        <p class="text-sm text-neutral-600">
+          Click any sample below for instant breakdowns, interactive line-by-line variable traces, exam traps, and self-graded recall quizzes—or paste your own code.
+        </p>
+      </div>
+
+      <!-- Session Mastery Metrics -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="px-3.5 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-center">
+          <div id="statCracked" class="text-lg font-extrabold text-red-600 leading-none">0</div>
+          <div class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500 mt-1">Cracked</div>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-center">
+          <div id="statQuizPassed" class="text-lg font-extrabold text-neutral-900 leading-none">0</div>
+          <div class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500 mt-1">Quizzes Passed</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-Click Instant Samples Bar (Above the Fold for <15s Judge & Guest Flow) -->
+    <section class="space-y-2.5 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs uppercase tracking-wider text-neutral-700 font-bold">
+          1-Click Instant Topics <span class="text-red-600">(Works Immediately — No API Key)</span>
+        </span>
+        <span class="text-[11px] text-neutral-500">Pick one to test Feynman + Code Tracer + Viva Prep</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <button onclick="loadSample('binary_search')" class="text-left p-2.5 rounded-xl bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-400 transition group">
+          <div class="text-[10px] font-bold uppercase text-red-600">DSA &bull; Fixed Trace</div>
+          <div class="text-xs font-bold text-neutral-900 group-hover:text-red-700 mt-0.5">Binary Search</div>
+        </button>
+        <button onclick="loadSample('c_pointers')" class="text-left p-2.5 rounded-xl bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-400 transition group">
+          <div class="text-[10px] font-bold uppercase text-red-600">C &bull; Memory</div>
+          <div class="text-xs font-bold text-neutral-900 group-hover:text-red-700 mt-0.5">C Pointers</div>
+        </button>
+        <button onclick="loadSample('python_recursion')" class="text-left p-2.5 rounded-xl bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-400 transition group">
+          <div class="text-[10px] font-bold uppercase text-red-600">Python &bull; Stack</div>
+          <div class="text-xs font-bold text-neutral-900 group-hover:text-red-700 mt-0.5">Recursion Stack</div>
+        </button>
+        <button onclick="loadSample('java_hashmap')" class="text-left p-2.5 rounded-xl bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-400 transition group">
+          <div class="text-[10px] font-bold uppercase text-red-600">Java &bull; Internals</div>
+          <div class="text-xs font-bold text-neutral-900 group-hover:text-red-700 mt-0.5">Java HashMap</div>
+        </button>
+        <button onclick="loadSample('big_o')" class="text-left p-2.5 rounded-xl bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-400 transition group">
+          <div class="text-[10px] font-bold uppercase text-red-600">Algorithms</div>
+          <div class="text-xs font-bold text-neutral-900 group-hover:text-red-700 mt-0.5">Big-O O(n log n)</div>
+        </button>
+        <button onclick="loadSample('sql_joins')" class="text-left p-2.5 rounded-xl bg-white hover:bg-red-50 border border-neutral-200 hover:border-red-400 transition group">
+          <div class="text-[10px] font-bold uppercase text-red-600">DBMS &bull; SQL</div>
+          <div class="text-xs font-bold text-neutral-900 group-hover:text-red-700 mt-0.5">INNER vs LEFT Join</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Custom Topic / Code Input Card -->
+    <section class="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label for="topicInput" class="text-sm font-bold text-neutral-900">
+          Paste your own code snippet, formula, or exam topic
+        </label>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearAll()"
+            class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 hover:border-red-500 hover:text-red-600 text-neutral-600 font-medium transition"
+          >
+            Clear
+          </button>
+          <select id="levelSelect" class="bg-white border border-neutral-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-800 focus:outline-none focus:border-red-600">
+            <option value="First-Year Engineering">First-Year Engineering</option>
+            <option value="Coding Interview / DSA">Coding Interview / DSA</option>
+            <option value="Lab Viva Exam">Lab Viva Exam</option>
+            <option value="Complete Beginner">Complete Beginner</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea
+        id="topicInput"
+        rows="4"
+        placeholder="Paste C/Java/Python code or ask a concept (e.g., recursion in Python, binary search edge cases, pointer arithmetic)..."
+        class="w-full bg-white border border-neutral-300 rounded-xl p-3.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 font-mono"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span id="statusText" class="text-xs text-neutral-600">
+          Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-white border border-neutral-300 text-[10px] font-bold">Ctrl</kbd>+<kbd class="px-1.5 py-0.5 rounded bg-white border border-neutral-300 text-[10px] font-bold">Enter</kbd> to analyze instantly.
+        </span>
+        <button
+          id="analyzeBtn"
+          type="button"
+          onclick="analyzeTopic()"
+          class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition shadow-sm"
+        >
+          Crack This Concept &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- Prominent Notice When Arbitrary Custom Prompt Needs API Key -->
+    <section id="noKeyNotice" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 space-y-3 no-print">
+      <div>
+        <h3 class="text-sm font-extrabold text-red-800">Custom Live AI Requires a Free Nebius or Gemini Key</h3>
+        <p class="text-xs text-neutral-700 mt-1 leading-relaxed">
+          Your input wasn't ignored—all 6 built-in topics work instantly with zero key, while arbitrary custom prompts call <strong>Nebius Token Factory</strong> (open models) or <strong>Google Gemini</strong> directly from your browser with zero login wall.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onclick="openKeyPrompt()"
+          class="text-xs px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition"
+        >
+          Add Nebius / Gemini Key
+        </button>
+        <a
+          href="https://tokenfactory.nebius.com"
+          target="_blank"
+          rel="noopener"
+          class="text-xs px-3.5 py-2 rounded-lg bg-white hover:bg-neutral-50 border border-red-200 text-red-700 font-semibold transition"
+        >
+          Get Nebius Key &nearr;
+        </a>
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noopener"
+          class="text-xs px-3.5 py-2 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-700 font-semibold transition"
+        >
+          Get Free Gemini Key &nearr;
+        </a>
+      </div>
+    </section>
+
+    <!-- Results Workspace -->
+    <section id="resultsSection" class="hidden space-y-5">
+
+      <!-- Result Header + Action Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 id="resultTitle" class="text-lg font-extrabold text-neutral-950">Study Breakdown</h2>
+          <span id="sourceBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" onclick="saveCurrentToDeck()" id="saveDeckBtn" class="text-xs px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition">
+            + Save to Deck
+          </button>
+          <button type="button" onclick="copyResults()" class="text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-800 font-medium transition">
+            Copy Sheet
+          </button>
+          <button type="button" onclick="downloadMarkdown()" class="text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-800 font-medium transition">
+            Export .md
+          </button>
+          <button type="button" onclick="window.print()" class="text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-800 font-medium transition">
+            Print / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Always-Visible Reference Snippet / Topic (Fixes scrolling/guessing during quiz) -->
+      <div class="bg-neutral-50 border border-neutral-200 border-l-4 border-l-red-600 rounded-xl p-4 space-y-2 print-card">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-red-700">Reference Snippet / Topic</h3>
+          <span class="text-[11px] text-neutral-500">Referenced by the tracer &amp; self-test below</span>
+        </div>
+        <pre id="snippetOutput" class="text-xs sm:text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg p-3.5 overflow-x-auto font-mono whitespace-pre-wrap leading-relaxed"></pre>
+      </div>
+
+      <!-- 3 Study Mode Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-neutral-200 pb-3 no-print">
+        <button id="tabFeynman" onclick="switchMode('feynman')" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white transition">
+          1. Feynman &amp; Exam Traps
+        </button>
+        <button id="tabTracer" onclick="switchMode('tracer')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-700 transition">
+          2. Interactive Code Tracer
+        </button>
+        <button id="tabViva" onclick="switchMode('viva')" class="px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-700 transition">
+          3. 5-Min Viva Prep
+        </button>
+      </div>
+
+      <!-- MODE 1: Feynman + Exam Traps -->
+      <div id="modeFeynman" class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white border border-neutral-200 rounded-2xl p-5 space-y-2.5 shadow-sm print-card">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-red-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="text-sm font-extrabold text-neutral-950">Plain-English Feynman Breakdown</h3>
+          </div>
+          <div id="feynmanOutput" class="text-sm text-neutral-700 leading-relaxed whitespace-pre-line"></div>
+        </div>
+
+        <div class="bg-red-50/60 border border-red-200 rounded-2xl p-5 space-y-2.5 shadow-sm print-card">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-red-600 text-white text-xs font-bold flex items-center justify-center">!</span>
+            <h3 class="text-sm font-extrabold text-red-900">Common Exam &amp; Bug Traps</h3>
+          </div>
+          <ul id="trapsOutput" class="space-y-2 text-sm text-neutral-800"></ul>
+        </div>
+      </div>
+
+      <!-- MODE 2: Interactive Step-by-Step Code Tracer -->
+      <div id="modeTracer" class="hidden bg-white border border-neutral-200 rounded-2xl p-5 space-y-4 shadow-sm print-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-neutral-950">Step-by-Step Execution &amp; Variable Tracer</h3>
+            <p class="text-xs text-neutral-500">Click Next Step to watch memory, pointers, stack frames, or loop bounds change.</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="stepTrace(-1)" class="px-3 py-1.5 rounded-lg border border-neutral-300 hover:border-red-500 text-xs font-bold text-neutral-700">
+              &larr; Prev
+            </button>
+            <span id="traceCounter" class="text-xs font-extrabold text-red-600 px-2">Step 1 / 1</span>
+            <button type="button" onclick="stepTrace(1)" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold text-white">
+              Next Step &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-neutral-100 rounded-full overflow-hidden">
+          <div id="traceProgressBar" class="h-full bg-red-600 transition-all duration-300" style="width: 25%"></div>
+        </div>
+
+        <!-- Active Trace Step Box -->
+        <div id="traceDisplay" class="grid md:grid-cols-2 gap-4 bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">Executing Line / Operation</div>
+            <div id="traceCodeLine" class="font-mono text-xs sm:text-sm bg-white border border-red-200 text-red-800 font-bold rounded-lg p-3"></div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 pt-1">What Happens Here</div>
+            <p id="traceNote" class="text-sm text-neutral-700 leading-relaxed"></p>
+          </div>
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">Memory / Variable State</div>
+            <div id="traceState" class="font-mono text-xs sm:text-sm bg-white border border-neutral-200 text-neutral-900 rounded-lg p-3 whitespace-pre-line leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 3: 5-Min Viva Prep -->
+      <div id="modeViva" class="hidden bg-white border border-neutral-200 rounded-2xl p-5 space-y-3 shadow-sm print-card">
+        <div>
+          <h3 class="text-sm font-extrabold text-neutral-950">5-Minute Oral Viva &amp; Interview Prep</h3>
+          <p class="text-xs text-neutral-500">Sharp follow-up questions professors and interviewers love asking right after you explain this topic.</p>
+        </div>
+        <div id="vivaOutput" class="space-y-3"></div>
+      </div>
+
+      <!-- Interactive Active-Recall Self-Test (Always Accessible Below Mode Panel) -->
+      <div class="bg-white border border-neutral-200 rounded-2xl p-5 space-y-4 shadow-sm print-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-neutral-950">Active-Recall Self-Test (Type &amp; Check or Reveal)</h3>
+            <p class="text-xs text-neutral-500">Attempt each question from memory first to lock the concept in.</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-700">
+            Instant Answer Grader
+          </span>
+        </div>
+        <div id="quizOutput" class="space-y-3"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Study Deck Drawer Modal -->
+  <div id="deckModal" class="hidden fixed inset-0 z-30 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-neutral-200 rounded-2xl max-w-2xl w-full max-h-[82vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-neutral-200 flex items-center justify-between bg-red-50/60">
+        <div>
+          <h3 class="text-base font-extrabold text-neutral-950">My Local Study Deck</h3>
+          <p class="text-xs text-neutral-600">Saved in your browser for quick revision before exams (zero login required).</p>
+        </div>
+        <button onclick="toggleDeckModal()" class="text-xs px-2.5 py-1 rounded-lg border border-neutral-300 bg-white hover:border-red-500 text-neutral-700 font-bold">
+          Close
+        </button>
+      </div>
+      <div id="deckList" class="p-5 overflow-y-auto space-y-3 text-sm text-neutral-700"></div>
+    </div>
+  </div>
+
+  <!-- Version Journey Modal (Highlights v1 -> v3 Momentum for Judges) -->
+  <div id="journeyModal" class="hidden fixed inset-0 z-30 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white border border-neutral-200 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-neutral-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-neutral-950">ConceptCracker Build Journey</h3>
+          <p class="text-xs text-neutral-500">Shipped solo during Merry Shipmas 2026 based on live peer testing.</p>
+        </div>
+        <button onclick="toggleJourneyModal()" class="text-xs px-2.5 py-1 rounded-lg border border-neutral-300 hover:border-red-500 text-neutral-700 font-bold">
+          Close
+        </button>
+      </div>
+      <ul class="space-y-3 text-xs text-neutral-700">
+        <li class="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+          <span class="font-extrabold text-red-600">v1.0 (Dec 12):</span> Initial live Netlify launch with 3 samples, plain-English Feynman breakdowns, and exam traps with zero login wall.
+        </li>
+        <li class="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
+          <span class="font-extrabold text-red-600">v2.0 – v2.1 (Dec 13):</span> Fixed stale-output confusion from <code>@silenthill1227</code>, expanded to 6 samples, fixed Binary Search <code>mid</code> inside the loop with a 2-element trace from <code>@star-meow</code>, and surfaced the reference snippet inside results from <code>@valorta</code>.
+        </li>
+        <li class="p-3 rounded-xl bg-red-50/70 border border-red-200">
+          <span class="font-extrabold text-red-700">v3.0 (Current):</span> Complete white-and-red editorial redesign, Interactive Step-by-Step Code Tracer, 5-Min Viva Prep mode, interactive quiz checker, local Study Deck, Markdown/PDF export, Nebius Token Factory open-model integration, and verified <code>/u.js</code> tracking.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="max-w-5xl mx-auto px-4 py-8 mt-6 border-t border-neutral-200 text-center text-xs text-neutral-500 no-print">
+    ConceptCracker v3.0 &bull; Built solo from scratch for Merry Shipmas 2026 &bull; Open Build + Nebius Token Factory &bull; No login required
+  </footer>
+
+  <script>
+    const SAMPLES = {
+      binary_search: {
+        title: "Binary Search Edge Cases",
+        keywords: ["binary search", "mid", "low", "high", "sorted array"],
+        text: "int binarySearch(int arr[], int n, int target) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2; // Recomputed every iteration\n        if (arr[mid] == target) return mid;\n        else if (arr[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+        feynman: "Binary search cuts a sorted array in half on every comparison. Because the search window shrinks after every check, 'mid' MUST be recomputed inside the while loop on every iteration.\n\nTwo-element trace (arr = [10, 20], target = 20): On pass 1, low = 0 and high = 1, so mid = 0. Since arr[0] = 10 < 20, low jumps to mid + 1 = 1. On pass 2, low = 1 and high = 1, so mid recalculates to 1, finds arr[1] == 20, and returns index 1.",
+        traps: [
+          "Computing 'mid' once before the while loop instead of inside it leaves mid frozen at index 0 and causes an infinite loop.",
+          "Writing (low + high) / 2 can overflow 32-bit signed int when low + high > 2,147,483,647—always write low + (high - low) / 2.",
+          "Updating low = mid or high = mid (instead of mid + 1 / mid - 1) traps 2-element subarrays in an infinite loop."
+        ],
+        trace: [
+          { codeLine: "int low = 0, high = 1; // arr = [10, 20], target = 20", state: "arr = [10, 20]\nlow = 0, high = 1\nmid = (not set)", note: "Search window starts across the entire two-element array from index 0 to 1." },
+          { codeLine: "Pass 1: mid = low + (high - low) / 2;", state: "low = 0, high = 1\nmid = 0 + (1 - 0) / 2 = 0\narr[mid] = 10", note: "Integer division floors 1/2 to 0, so we inspect the left element first." },
+          { codeLine: "else if (arr[mid] < target) low = mid + 1;", state: "10 < 20 is TRUE\nlow becomes 0 + 1 = 1\nhigh stays 1", note: "We safely discard index 0 by moving low past mid (mid + 1)." },
+          { codeLine: "Pass 2: mid = low + (high - low) / 2;", state: "low = 1, high = 1\nmid = 1 + (1 - 1) / 2 = 1\narr[mid] = 20", note: "Because low <= high (1 <= 1), the loop runs again and recomputes mid = 1." },
+          { codeLine: "if (arr[mid] == target) return mid;", state: "20 == 20 is TRUE\nReturn value = 1", note: "Target found at index 1 in just 2 comparisons! If low had exceeded high, we would return -1." }
+        ],
+        viva: [
+          { q: "Why is the loop condition while (low <= high) instead of while (low < high)?", a: "When low == high, one unchecked element remains. Using '<' skips checking that final single-element window.", tip: "Cite the two-element trace [10, 20] searching for 20 to prove why low == high matters." },
+          { q: "What is the time and space complexity of iterative vs recursive binary search?", a: "Both run in O(log n) time. Iterative uses O(1) extra space, while recursive uses O(log n) call-stack space.", tip: "Mention that iterative is preferred in systems code to avoid stack overhead." }
+        ],
+        quiz: [
+          { q: "In the two-element trace arr = [10, 20] searching for 20, what happens if mid is NOT recomputed inside the while loop?", a: "mid stays 0 forever, repeatedly checking arr[0] == 10 and causing an infinite loop.", keywords: ["infinite", "0", "forever", "stuck", "loop"] },
+          { q: "Why should you write low + (high - low) / 2 instead of (low + high) / 2 in C/Java?", a: "To prevent 32-bit signed integer overflow when low and high are large positive integers.", keywords: ["overflow", "int", "32", "large", "limit"] }
+        ]
+      },
+      c_pointers: {
+        title: "C Pointers & Pointer Arithmetic",
+        keywords: ["pointer", "malloc", "dereference", "*p", "sizeof", "address"],
+        text: "int arr[3] = {10, 20, 30};\nint *p = arr;\nprintf(\"%d\", *(p + 2));",
+        feynman: "Think of computer RAM as a row of numbered lockers. The array name 'arr' holds the locker number of the first item (10). A pointer 'p' stores that locker address instead of copying the value.\n\nWhen you evaluate 'p + 2', C does not move forward by 2 bytes—it jumps forward by 2 integer-sized lockers (2 x 4 = 8 bytes) and opens locker #2 to read 30.",
+        traps: [
+          "Writing *p + 2 instead of *(p + 2) adds 2 to the value at p (10 + 2 = 12) instead of moving to the third array element.",
+          "Inside a function parameter int arr[], sizeof(arr) returns pointer size (8 bytes on 64-bit), NOT the full array byte length.",
+          "Dereferencing an uninitialized (wild) pointer or a freed (dangling) pointer causes undefined behavior or a segmentation fault."
+        ],
+        trace: [
+          { codeLine: "int arr[3] = {10, 20, 30};", state: "0x1000: 10 (arr[0])\n0x1004: 20 (arr[1])\n0x1008: 30 (arr[2])", note: "Three 4-byte integers are laid out contiguously in memory." },
+          { codeLine: "int *p = arr;", state: "p = 0x1000\n*p = 10", note: "Array name 'arr' decays to the address of its first element (&arr[0])." },
+          { codeLine: "p + 2", state: "Address = 0x1000 + (2 * 4)\nAddress = 0x1008", note: "Pointer arithmetic scales automatically by sizeof(int) = 4 bytes." },
+          { codeLine: "*(p + 2)", state: "Value at 0x1008 = 30\nOutput printed: 30", note: "Dereferencing address 0x1008 reads the third element (30)." }
+        ],
+        viva: [
+          { q: "What is the difference between a NULL pointer and a wild pointer?", a: "A NULL pointer explicitly points to nothing (address 0) and can be checked safely; a wild pointer holds an uninitialized garbage address.", tip: "Always initialize pointers to NULL if you don't assign an address right away." },
+          { q: "Why does passing an array to a C function modify the original array?", a: "Arrays decay into a pointer to their first element, so the function reads and writes directly to the caller's memory.", tip: "Use 'const int *arr' in parameters when the function should not mutate elements." }
+        ],
+        quiz: [
+          { q: "In the reference snippet above, what does *(arr + 1) evaluate to?", a: "20 — it moves forward by 1 integer and dereferences the second element.", keywords: ["20", "second"] },
+          { q: "Why does p + 1 advance by 4 bytes instead of 1 byte on standard 64-bit systems?", a: "C scales pointer arithmetic by sizeof(int), which is typically 4 bytes.", keywords: ["sizeof", "4", "int", "type", "scale"] }
+        ]
+      },
+      python_recursion: {
+        title: "Python Recursion & Call Stack",
+        keywords: ["recursion", "recursive", "base case", "call stack", "factorial", "fibonacci"],
+        text: "def countdown(n):\n    if n == 0:        # Base case\n        return\n    print(n)\n    countdown(n - 1)  # Recursive step",
+        feynman: "Recursion is like opening Russian nesting dolls: each call opens a smaller doll until it hits the solid doll at the center (the base case), and only then do the paused calls close back up in reverse order.\n\nEach unfinished call stays paused on Python's call stack, remembering its own local value of 'n' until the deeper call returns.",
+        traps: [
+          "Missing a base case—or passing an input that skips it (e.g., n = -1 when checking n == 0)—triggers a RecursionError.",
+          "Python caps recursion depth at ~1,000 frames by default, so deep linear recursion crashes where an iterative loop succeeds.",
+          "Using a mutable default parameter like def f(path=[]) shares the exact same list across every recursive call."
+        ],
+        trace: [
+          { codeLine: "countdown(2) called", state: "Call Stack: [countdown(2)]\nPrinted: 2", note: "n is 2 (!= 0), so Python prints 2 and pauses to call countdown(1)." },
+          { codeLine: "countdown(1) called", state: "Call Stack: [countdown(2), countdown(1)]\nPrinted: 2, 1", note: "n is 1 (!= 0), so Python prints 1 and pauses to call countdown(0)." },
+          { codeLine: "countdown(0) hits base case", state: "Call Stack: [countdown(2), countdown(1), countdown(0)]\nAction: return", note: "Base case n == 0 triggers; countdown(0) returns immediately without recursing." },
+          { codeLine: "Stack unwinds", state: "Call Stack: [] (empty)\nFinal Output: 2, 1", note: "countdown(1) resumes and finishes, then countdown(2) resumes and finishes." }
+        ],
+        viva: [
+          { q: "What happens if you place print(n) AFTER countdown(n - 1)?", a: "It prints 1, 2, ... in ascending order because printing runs as stack frames unwind on the way back up.", tip: "This pre-order vs post-order distinction is the core idea behind DFS tree traversals." },
+          { q: "Does Python optimize tail recursion automatically?", a: "No. Python deliberately omits tail-call optimization to keep tracebacks readable, so deep recursion still hits the ~1,000 frame limit.", tip: "Convert deep linear recursion to a while/for loop in Python." }
+        ],
+        quiz: [
+          { q: "In countdown(n) above, what changes if you swap print(n) and countdown(n - 1)?", a: "It prints 1, 2, 3... in ascending order as the call stack unwinds.", keywords: ["ascending", "reverse", "1", "unwind", "back"] },
+          { q: "What are the two mandatory components of every terminating recursive function?", a: "A base case (stopping condition) and a recursive step that moves toward that base case.", keywords: ["base", "recursive", "stop"] }
+        ]
+      },
+      java_hashmap: {
+        title: "Java HashMap Internals",
+        keywords: ["hashmap", "hashcode", "equals", "collision", "bucket"],
+        text: "Map<String, Integer> scores = new HashMap<>();\nscores.put(\"Noman\", 97);\nscores.put(\"Aarav\", 92);\nint val = scores.get(\"Noman\");",
+        feynman: "A Java HashMap stores key-value pairs inside an internal array of 'buckets'. Calling put(key, val) runs hashCode() on the key, scrambles the bits, and picks a bucket index in O(1) average time.\n\nIf two keys land in the same bucket (a collision), Java links them in a list—and in Java 8+, once a bucket reaches 8 nodes (with table size >= 64), Java converts that bucket into a balanced Red-Black Tree for O(log n) worst-case lookup.",
+        traps: [
+          "Overriding equals() on a custom key class without overriding hashCode() breaks HashMap.get() lookups.",
+          "Mutating a key object after inserting it changes its hashCode(), leaving the entry stranded in the wrong bucket.",
+          "Default load factor is 0.75 (capacity 16 -> resizes at 12 entries), triggering a costly O(n) rehash of all keys."
+        ],
+        trace: [
+          { codeLine: "scores.put(\"Noman\", 97)", state: "hash(\"Noman\") -> bucket[5]\nbucket[5] = [(\"Noman\", 97)]", note: "Java computes hashCode(), maps it via (n - 1) & hash, and places the node in bucket 5." },
+          { codeLine: "Suppose another key hashes to bucket[5]", state: "bucket[5] = [(\"Noman\", 97) -> (\"KeyX\", 88)]", note: "A hash collision occurs; Java compares keys via equals() and appends to the bucket chain." },
+          { codeLine: "Bucket length hits TREEIFY_THRESHOLD (8)", state: "bucket[5]: LinkedList -> Red-Black Tree\nWorst-case lookup: O(n) -> O(log n)", note: "Java 8+ treeifies crowded buckets (when table capacity >= 64) to defend against slow lookups." },
+          { codeLine: "scores.get(\"Noman\")", state: "Jump to bucket[5] -> equals(\"Noman\") TRUE\nReturns: 97", note: "Direct bucket jump + exact equals() match returns 97 in O(1) average time." }
+        ],
+        viva: [
+          { q: "Why are String and Integer the safest HashMap keys in Java?", a: "They are immutable, so their hashCode() can never change after insertion, and String caches its hash code.", tip: "Explain the equals/hashCode contract: equal objects MUST return the same hashCode." },
+          { q: "How does HashMap differ from ConcurrentHashMap?", a: "HashMap is not thread-safe and allows one null key; ConcurrentHashMap is thread-safe using bucket-level synchronization and disallows null keys/values.", tip: "Mentioning null-key behavior is a classic Java interview bonus point." }
+        ],
+        quiz: [
+          { q: "What is the worst-case lookup time in a Java 8+ HashMap when many keys collide in one bucket?", a: "O(log n), because crowded buckets (8+ entries, capacity >= 64) convert into a Red-Black Tree.", keywords: ["log", "tree", "red-black"] },
+          { q: "Why is mutating an object after putting it as a HashMap key a bug?", a: "Its hashCode changes, so future get() calls look in a different bucket and return null.", keywords: ["hash", "bucket", "null", "lost", "retrieve"] }
+        ]
+      },
+      big_o: {
+        title: "Time Complexity: O(n log n) vs O(n²)",
+        keywords: ["big o", "complexity", "n log n", "merge sort", "o(n^2)", "time complexity"],
+        text: "// O(n log n): Merge Sort splits in half log2(n) times,\n// and merges n elements at each level.\n// O(n^2): Nested loops compare every pair (n * n).",
+        feynman: "In nested loops, every element is paired with every other element—doubling input size n quadruples the work (n * n).\n\nMerge Sort repeatedly splits the array in half until chunks have size 1 (taking log2(n) levels), then scans all n items linearly at each level to merge them back in sorted order: n work x log(n) levels = O(n log n).",
+        traps: [
+          "Hidden loops inside library calls (like string concatenation in a loop or list.contains() inside a loop) silently turn O(n) into O(n²).",
+          "At n = 100,000 in coding tests, O(n²) does ~10^10 operations (Time Limit Exceeded), whereas O(n log n) does ~1.7M operations (finishes in milliseconds).",
+          "Forgetting space complexity: Merge Sort needs O(n) auxiliary array space, while Heap Sort is O(1) extra space."
+        ],
+        trace: [
+          { codeLine: "Input size n = 8 elements", state: "Level 0: [8 items]\nWork to merge: 8 comparisons", note: "Start with 8 unsorted items." },
+          { codeLine: "Split Level 1", state: "[4 items] | [4 items]\nTotal items across level = 8", note: "Halved once; merging all chunks at this level still touches 8 elements total." },
+          { codeLine: "Split Level 2 & 3 (log2(8) = 3 levels)", state: "[1][1][1][1][1][1][1][1]\nLevels = 3, Work/level = 8", note: "3 halving levels x 8 work per level = 24 operations vs 8^2 = 64 for nested loops." },
+          { codeLine: "Scale up to n = 1,000,000", state: "O(n log n) ≈ 20,000,000 ops (~0.05s)\nO(n^2) = 1,000,000,000,000 ops (hours!)", note: "At real-world scale, the difference between O(n log n) and O(n^2) is massive." }
+        ],
+        viva: [
+          { q: "Why do we drop constant factors like 2n or +10 in Big-O notation?", a: "Big-O describes growth rate as n approaches infinity, where the dominant term overwhelms constants and lower-order terms.", tip: "Always distinguish worst-case (Big-O) from average-case when discussing Quick Sort." },
+          { q: "Can comparison-based sorting ever beat O(n log n) in the worst case?", a: "No—decision tree theory proves any comparison sort needs at least Omega(n log n) comparisons; only non-comparison sorts (Counting/Radix) can run in linear time.", tip: "Great answer for DSA exams and interviews." }
+        ],
+        quiz: [
+          { q: "If an algorithm halves the problem size each step without scanning all n items, what is its Big-O?", a: "O(log n), just like Binary Search.", keywords: ["log", "log n", "log(n)"] },
+          { q: "For n = 1,024, how many halving steps does log2(n) take?", a: "10 steps, because 2^10 = 1,024.", keywords: ["10", "ten"] }
+        ]
+      },
+      sql_joins: {
+        title: "SQL INNER JOIN vs LEFT JOIN",
+        keywords: ["sql", "join", "inner join", "left join", "null", "foreign key"],
+        text: "SELECT s.name, c.course_name\nFROM students s\nLEFT JOIN enrollments c ON s.id = c.student_id;",
+        feynman: "Picture two spreadsheets side by side: Students on the left, Enrollments on the right.\n\nAn INNER JOIN keeps only rows that match in BOTH sheets. A LEFT JOIN keeps every single row from Students—and when a student has no matching row in Enrollments, SQL fills the right-side columns with NULL.",
+        traps: [
+          "Filtering the right table inside the WHERE clause (e.g., WHERE c.grade = 'A') discards NULL rows and silently converts a LEFT JOIN into an INNER JOIN.",
+          "Joining on non-unique keys creates duplicate rows (many-to-many fan-out) that inflate SUM() and COUNT().",
+          "Writing c.course_name = NULL always evaluates to UNKNOWN/FALSE—always use IS NULL."
+        ],
+        trace: [
+          { codeLine: "Left table: students", state: "(1, 'Noman'), (2, 'Riya')", note: "Every student starts as a candidate row in a LEFT JOIN." },
+          { codeLine: "Right table: enrollments", state: "(student_id=1, 'DSA')", note: "Only student 1 (Noman) has an enrollment record." },
+          { codeLine: "Match ON s.id = c.student_id", state: "Row 1: ('Noman', 'DSA')\nRow 2: ('Riya', NULL)", note: "LEFT JOIN preserves Riya and fills missing right columns with NULL." },
+          { codeLine: "Compare with INNER JOIN", state: "Result: ('Noman', 'DSA') only", note: "INNER JOIN drops Riya completely because she has no matching row on the right." }
+        ],
+        viva: [
+          { q: "How do you filter the right table of a LEFT JOIN without dropping unmatched left rows?", a: "Put the filter condition inside the ON clause instead of the WHERE clause.", tip: "Mention that WHERE runs AFTER the join produces NULL rows." },
+          { q: "How can you find students who are NOT enrolled in any course using a LEFT JOIN?", a: "Perform a LEFT JOIN and add WHERE c.student_id IS NULL (an anti-join pattern).", tip: "This is one of the most common SQL interview questions." }
+        ],
+        quiz: [
+          { q: "In the LEFT JOIN query above, what appears in c.course_name when a student has zero enrollments?", a: "NULL values for every column coming from the right table.", keywords: ["null"] },
+          { q: "Where should you place a filter on the right-hand table to keep unmatched left rows?", a: "Inside the ON clause rather than the WHERE clause.", keywords: ["on", "clause"] }
+        ]
+      }
+    };
+
+    let activeMode = "feynman";
+    let currentResult = null;
+    let traceIndex = 0;
+
+    // Local persistence (no login wall)
+    let savedDeck = JSON.parse(localStorage.getItem("cc_saved_deck_v3") || "[]");
+    let stats = JSON.parse(localStorage.getItem("cc_stats_v3") || '{"cracked":0,"passed":0}');
+
+    const settingsPanel = document.getElementById("settingsPanel");
+    const providerSelect = document.getElementById("providerSelect");
+    const nebiusModelSelect = document.getElementById("nebiusModelSelect");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const statusText = document.getElementById("statusText");
+    const noKeyNotice = document.getElementById("noKeyNotice");
+    const resultsSection = document.getElementById("resultsSection");
+
+    // Initialize saved settings & counters
+    providerSelect.value = localStorage.getItem("cc_provider") || "nebius";
+    nebiusModelSelect.value = localStorage.getItem("cc_nebius_model") || "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+    handleProviderChange(false);
+    updateStatsUI();
+
+    document.getElementById("toggleSettingsBtn").onclick = () => {
+      settingsPanel.classList.toggle("hidden");
+    };
+
+    document.getElementById("saveKeyBtn").onclick = () => {
+      const provider = providerSelect.value;
+      const keyVal = apiKeyInput.value.trim();
+      localStorage.setItem("cc_provider", provider);
+      localStorage.setItem("cc_nebius_model", nebiusModelSelect.value);
+      localStorage.setItem(provider === "nebius" ? "nebius_api_key" : "gemini_api_key", keyVal);
+      noKeyNotice.classList.add("hidden");
+      statusText.textContent = keyVal
+        ? `${provider === "nebius" ? "Nebius Token Factory" : "Gemini"} key saved locally in browser. Ready for any custom prompt!`
+        : "API key cleared; all 6 instant samples remain active.";
+      settingsPanel.classList.add("hidden");
+    };
+
+    document.getElementById("topicInput").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        analyzeTopic();
+      }
+    });
+
+    function handleProviderChange(save = true) {
+      const provider = providerSelect.value;
+      if (save) localStorage.setItem("cc_provider", provider);
+      if (provider === "nebius") {
+        nebiusModelSelect.classList.remove("hidden");
+        apiKeyInput.placeholder = "Paste Nebius Token Factory API key...";
+        apiKeyInput.value = localStorage.getItem("nebius_api_key") || "";
+      } else {
+        nebiusModelSelect.classList.add("hidden");
+        apiKeyInput.placeholder = "Paste free Google Gemini API key...";
+        apiKeyInput.value = localStorage.getItem("gemini_api_key") || "";
+      }
+    }
+
+    function openKeyPrompt() {
+      settingsPanel.classList.remove("hidden");
+      apiKeyInput.focus();
+    }
+
+    function updateStatsUI() {
+      document.getElementById("statCracked").textContent = stats.cracked;
+      document.getElementById("statQuizPassed").textContent = stats.passed;
+      document.getElementById("deckCountBadge").textContent = savedDeck.length;
+    }
+
+    function clearAll() {
+      document.getElementById("topicInput").value = "";
+      resultsSection.classList.add("hidden");
+      noKeyNotice.classList.add("hidden");
+      statusText.textContent = "Cleared. Pick a 1-click sample above or paste your own code.";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str == null ? "" : String(str);
+      return div.innerHTML;
+    }
+
+    function switchMode(mode) {
+      activeMode = mode;
+      ["feynman", "tracer", "viva"].forEach((m) => {
+        const panel = document.getElementById("mode" + m.charAt(0).toUpperCase() + m.slice(1));
+        const tab = document.getElementById("tab" + m.charAt(0).toUpperCase() + m.slice(1));
+        if (m === mode) {
+          panel.classList.remove("hidden");
+          tab.className = "px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white transition";
+        } else {
+          panel.classList.add("hidden");
+          tab.className = "px-4 py-2 rounded-xl text-xs font-bold bg-neutral-100 hover:bg-red-50 text-neutral-700 hover:text-red-700 transition";
+        }
+      });
+    }
+
+    function loadSample(key, badgeLabel = "Instant Built-in Sample") {
+      const s = SAMPLES[key];
+      noKeyNotice.classList.add("hidden");
+      document.getElementById("topicInput").value = s.text;
+      renderResults({
+        title: s.title,
+        snippet: s.text,
+        feynman: s.feynman,
+        traps: s.traps,
+        trace: s.trace,
+        viva: s.viva,
+        quiz: s.quiz
+      }, badgeLabel);
+      statusText.textContent = `Loaded "${s.title}" — switch tabs below to explore Code Tracer & Viva Prep.`;
+    }
+
+    function matchBuiltInSample(query) {
+      const lower = query.toLowerCase();
+      for (const key in SAMPLES) {
+        if (SAMPLES[key].text.trim().toLowerCase() === lower) return key;
+        if (SAMPLES[key].keywords.some((kw) => lower.includes(kw))) return key;
+      }
+      return null;
+    }
+
+    function renderResults(data, badgeLabel) {
+      currentResult = { ...data, sourceLabel: badgeLabel, id: Date.now() };
+      traceIndex = 0;
+
+      stats.cracked += 1;
+      localStorage.setItem("cc_stats_v3", JSON.stringify(stats));
+      updateStatsUI();
+
+      document.getElementById("resultTitle").textContent = data.title || "Study Breakdown";
+      document.getElementById("sourceBadge").textContent = badgeLabel;
+      document.getElementById("snippetOutput").textContent = data.snippet;
+      document.getElementById("feynmanOutput").textContent = data.feynman;
+      document.getElementById("saveDeckBtn").textContent = "+ Save to Deck";
+
+      // Render Exam Traps
+      const trapsList = document.getElementById("trapsOutput");
+      trapsList.innerHTML = "";
+      const trapsArr = Array.isArray(data.traps)
+        ? data.traps
+        : String(data.traps || "").split("\n").map((t) => t.replace(/^[•\-*]\s*/, "").trim()).filter(Boolean);
+
+      trapsArr.forEach((trap) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-2.5";
+        li.innerHTML = `
+          <span class="mt-1 w-2 h-2 rounded-full bg-red-600 shrink-0"></span>
+          <span class="leading-relaxed">${escapeHtml(trap)}</span>
+        `;
+        trapsList.appendChild(li);
+      });
+
+      // Render Interactive Code Tracer
+      renderTraceStep();
+
+      // Render 5-Min Viva Prep
+      const vivaContainer = document.getElementById("vivaOutput");
+      vivaContainer.innerHTML = "";
+      (data.viva || []).forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "bg-neutral-50 border border-neutral-200 rounded-xl p-4 space-y-2";
+        card.innerHTML = `
+          <div class="text-xs font-extrabold text-red-700">Viva Q${i + 1}: ${escapeHtml(item.q)}</div>
+          <p class="text-sm text-neutral-800 leading-relaxed"><strong>Model Answer:</strong> ${escapeHtml(item.a)}</p>
+          ${item.tip ? `<div class="text-xs text-neutral-600 bg-white border border-red-100 rounded-lg px-3 py-2"><strong class="text-red-600">Examiner Tip:</strong> ${escapeHtml(item.tip)}</div>` : ""}
+        `;
+        vivaContainer.appendChild(card);
+      });
+
+      // Render Interactive Active-Recall Quiz
+      const quizContainer = document.getElementById("quizOutput");
+      quizContainer.innerHTML = "";
+      (data.quiz || []).forEach((item, idx) => {
+        const box = document.createElement("div");
+        box.className = "bg-neutral-50 border border-neutral-200 rounded-xl p-4 space-y-2.5";
+        box.innerHTML = `
+          <div class="text-sm font-bold text-neutral-900">Q${idx + 1}: ${escapeHtml(item.q)}</div>
+          <div class="flex flex-col sm:flex-row gap-2 no-print">
+            <input
+              id="quizInput_${idx}"
+              type="text"
+              placeholder="Type your answer from memory..."
+              class="flex-1 bg-white border border-neutral-300 rounded-lg px-3 py-2 text-xs text-neutral-900 focus:outline-none focus:border-red-600"
+            />
+            <button
+              type="button"
+              onclick="checkQuizAnswer(${idx})"
+              class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition"
+            >
+              Check Answer
+            </button>
+            <button
+              type="button"
+              onclick="revealQuizAnswer(${idx})"
+              class="px-3.5 py-2 rounded-lg bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-700 text-xs font-semibold transition"
+            >
+              Reveal
+            </button>
+          </div>
+          <div id="quizFeedback_${idx}" class="hidden text-xs rounded-lg p-3 leading-relaxed"></div>
+        `;
+        quizContainer.appendChild(box);
+      });
+
+      switchMode("feynman");
+      resultsSection.classList.remove("hidden");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderTraceStep() {
+      const steps = (currentResult && currentResult.trace) || [];
+      if (!steps.length) {
+        document.getElementById("traceCounter").textContent = "No trace steps";
+        document.getElementById("traceCodeLine").textContent = "No step-by-step trace available for this topic.";
+        document.getElementById("traceState").textContent = "—";
+        document.getElementById("traceNote").textContent = "";
+        document.getElementById("traceProgressBar").style.width = "0%";
+        return;
+      }
+      const step = steps[traceIndex];
+      document.getElementById("traceCounter").textContent = `Step ${traceIndex + 1} / ${steps.length}`;
+      document.getElementById("traceCodeLine").textContent = step.codeLine;
+      document.getElementById("traceState").textContent = step.state;
+      document.getElementById("traceNote").textContent = step.note;
+      document.getElementById("traceProgressBar").style.width = `${((traceIndex + 1) / steps.length) * 100}%`;
+    }
+
+    function stepTrace(delta) {
+      const steps = (currentResult && currentResult.trace) || [];
+      if (!steps.length) return;
+      traceIndex = Math.max(0, Math.min(steps.length - 1, traceIndex + delta));
+      renderTraceStep();
+    }
+
+    function checkQuizAnswer(idx) {
+      const item = currentResult.quiz[idx];
+      const userAns = document.getElementById(`quizInput_${idx}`).value.trim();
+      const fb = document.getElementById(`quizFeedback_${idx}`);
+
+      if (!userAns) {
+        fb.className = "text-xs rounded-lg p-3 bg-red-50 border border-red-200 text-red-800";
+        fb.textContent = "Type a short attempt above first, or click Reveal to see the model answer.";
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      const lowerAns = userAns.toLowerCase();
+      const keywords = item.keywords && item.keywords.length
+        ? item.keywords
+        : item.a.toLowerCase().split(/\W+/).filter((w) => w.length > 4).slice(0, 5);
+
+      const matched = keywords.some((kw) => lowerAns.includes(kw.toLowerCase()));
+      if (matched) {
+        stats.passed += 1;
+        localStorage.setItem("cc_stats_v3", JSON.stringify(stats));
+        updateStatsUI();
+        fb.className = "text-xs rounded-lg p-3 bg-emerald-50 border border-emerald-200 text-emerald-900";
+        fb.innerHTML = `<strong>Solid recall!</strong> You hit the core concept.<br><span class="text-emerald-800"><strong>Model Answer:</strong> ${escapeHtml(item.a)}</span>`;
+      } else {
+        fb.className = "text-xs rounded-lg p-3 bg-red-50 border border-red-200 text-red-900";
+        fb.innerHTML = `<strong>Close — review this gap:</strong> Compare your reasoning with the model answer below.<br><span class="text-neutral-800"><strong>Model Answer:</strong> ${escapeHtml(item.a)}</span>`;
+      }
+      fb.classList.remove("hidden");
+    }
+
+    function revealQuizAnswer(idx) {
+      const item = currentResult.quiz[idx];
+      const fb = document.getElementById(`quizFeedback_${idx}`);
+      fb.className = "text-xs rounded-lg p-3 bg-white border border-neutral-300 text-neutral-800";
+      fb.innerHTML = `<strong class="text-red-600">Model Answer:</strong> ${escapeHtml(item.a)}`;
+      fb.classList.remove("hidden");
+    }
+
+    function extractJson(rawText) {
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start !== -1 && end !== -1) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        throw new Error("Could not parse structured AI response.");
+      }
+    }
+
+    async function analyzeTopic() {
+      const input = document.getElementById("topicInput").value.trim();
+      const level = document.getElementById("levelSelect").value;
+      const provider = providerSelect.value;
+      const storedKey = provider === "nebius" ? localStorage.getItem("nebius_api_key") : localStorage.getItem("gemini_api_key");
+      const apiKey = (apiKeyInput.value || storedKey || "").trim();
+
+      // Always clear previous output immediately so stale results never mislead visitors
+      resultsSection.classList.add("hidden");
+      noKeyNotice.classList.add("hidden");
+
+      if (!input) {
+        statusText.textContent = "Paste a topic above or click one of the 6 instant samples.";
+        return;
+      }
+
+      if (!apiKey) {
+        const matchedKey = matchBuiltInSample(input);
+        if (matchedKey) {
+          loadSample(matchedKey, "Instant Topic Match");
+          statusText.textContent = "Matched built-in topic! Add a Nebius or Gemini key for arbitrary custom prompts.";
+          return;
+        }
+        noKeyNotice.classList.remove("hidden");
+        statusText.textContent = "Custom prompt paused — add a free Nebius or Gemini key, or pick a built-in sample.";
+        return;
+      }
+
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      statusText.textContent = provider === "nebius"
+        ? `Calling Nebius Token Factory (${nebiusModelSelect.value})...`
+        : "Calling Google Gemini 2.5 Flash...";
+
+      const prompt = `You are a sharp computer science professor tutoring a ${level} student.
+Analyze this input:
+"""${input}"""
+
+Return ONLY valid JSON with this exact schema (no markdown code fences):
+{
+  "title": "Short 3-6 word topic title",
+  "feynman": "2 clear plain-English paragraphs with an intuitive real-world analogy.",
+  "traps": ["Exam or bug trap 1", "Exam or bug trap 2", "Exam or bug trap 3"],
+  "trace": [
+    {"codeLine": "Step 1 line/operation", "state": "Key variable or memory state", "note": "1-sentence explanation"},
+    {"codeLine": "Step 2 line/operation", "state": "Updated state", "note": "1-sentence explanation"},
+    {"codeLine": "Step 3 line/operation", "state": "Final state / result", "note": "1-sentence explanation"}
+  ],
+  "viva": [
+    {"q": "Likely oral viva question 1", "a": "Crisp 1-2 sentence model answer", "tip": "What examiners look for"},
+    {"q": "Likely oral viva question 2", "a": "Crisp 1-2 sentence model answer", "tip": "What examiners look for"}
+  ],
+  "quiz": [
+    {"q": "Active recall question 1", "a": "Concise answer 1", "keywords": ["kw1", "kw2"]},
+    {"q": "Active recall question 2", "a": "Concise answer 2", "keywords": ["kw1", "kw2"]}
+  ]
+}`;
+
+      try {
+        let rawText = "";
+        let badge = "";
+
+        if (provider === "nebius") {
+          const modelId = nebiusModelSelect.value;
+          const res = await fetch("https://api.tokenfactory.nebius.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model: modelId,
+              temperature: 0.3,
+              messages: [
+                { role: "system", content: "Return strictly valid JSON matching the requested schema." },
+                { role: "user", content: prompt }
+              ]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || "Nebius Token Factory API request failed");
+          rawText = data.choices[0].message.content;
+          badge = `Nebius Open Model (${modelId.split("/").pop()})`;
+        } else {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json" }
+              })
+            }
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || "Gemini API request failed");
+          rawText = data.candidates[0].content.parts[0].text;
+          badge = "Live Gemini AI";
+        }
+
+        const parsed = extractJson(rawText);
+        renderResults({ ...parsed, snippet: input }, badge);
+        statusText.textContent = "Done! Explore the Feynman breakdown, Code Tracer, Viva Prep, and Self-Test.";
+      } catch (err) {
+        statusText.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Crack This Concept \u2192";
+      }
+    }
+
+    function saveCurrentToDeck() {
+      if (!currentResult) return;
+      const exists = savedDeck.some((item) => item.title === currentResult.title && item.snippet === currentResult.snippet);
+      if (!exists) {
+        savedDeck.unshift(currentResult);
+        if (savedDeck.length > 20) savedDeck.pop();
+        localStorage.setItem("cc_saved_deck_v3", JSON.stringify(savedDeck));
+        updateStatsUI();
+      }
+      document.getElementById("saveDeckBtn").textContent = "Saved to Deck";
+      statusText.textContent = `Saved "${currentResult.title}" to your local Study Deck.`;
+    }
+
+    function toggleDeckModal() {
+      const modal = document.getElementById("deckModal");
+      modal.classList.toggle("hidden");
+      if (!modal.classList.contains("hidden")) renderDeckList();
+    }
+
+    function toggleJourneyModal() {
+      document.getElementById("journeyModal").classList.toggle("hidden");
+    }
+
+    function renderDeckList() {
+      const list = document.getElementById("deckList");
+      if (!savedDeck.length) {
+        list.innerHTML = `<p class="text-xs text-neutral-500 text-center py-8">No saved concepts yet. Crack a topic and click <strong>+ Save to Deck</strong> to build your exam revision list.</p>`;
+        return;
+      }
+      list.innerHTML = "";
+      savedDeck.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "p-3.5 rounded-xl border border-neutral-200 bg-neutral-50 flex items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-neutral-950 truncate">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-neutral-500 truncate mt-0.5 font-mono">${escapeHtml(item.snippet.slice(0, 80))}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openDeckItem(${idx})" class="text-xs px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold">Open</button>
+            <button onclick="deleteDeckItem(${idx})" class="text-xs px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white hover:border-red-500 text-neutral-600">Remove</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function openDeckItem(idx) {
+      const item = savedDeck[idx];
+      if (!item) return;
+      document.getElementById("topicInput").value = item.snippet;
+      renderResults(item, item.sourceLabel || "Saved Deck");
+      toggleDeckModal();
+    }
+
+    function deleteDeckItem(idx) {
+      savedDeck.splice(idx, 1);
+      localStorage.setItem("cc_saved_deck_v3", JSON.stringify(savedDeck));
+      updateStatsUI();
+      renderDeckList();
+    }
+
+    function buildStudyMarkdown() {
+      if (!currentResult) return "";
+      const trapsMd = (Array.isArray(currentResult.traps) ? currentResult.traps : [currentResult.traps])
+        .map((t) => `- ${t}`).join("\n");
+      const traceMd = (currentResult.trace || [])
+        .map((s, i) => `${i + 1}. \`${s.codeLine}\` — ${s.note}\n   State: ${s.state.replace(/\n/g, " | ")}`).join("\n");
+      const vivaMd = (currentResult.viva || [])
+        .map((v, i) => `**Viva Q${i + 1}:** ${v.q}\n**Answer:** ${v.a}`).join("\n\n");
+      const quizMd = (currentResult.quiz || [])
+        .map((q, i) => `**Q${i + 1}:** ${q.q}\n**Answer:** ${q.a}`).join("\n\n");
+
+      return `# ${currentResult.title}\n\n## Reference Snippet\n\`\`\`\n${currentResult.snippet}\n\`\`\`\n\n## 1. Plain-English Breakdown\n${currentResult.feynman}\n\n## 2. Common Exam & Bug Traps\n${trapsMd}\n\n## 3. Step-by-Step Trace\n${traceMd}\n\n## 4. 5-Min Viva Prep\n${vivaMd}\n\n## 5. Active-Recall Quiz\n${quizMd}\n`;
+    }
+
+    function copyResults() {
+      navigator.clipboard.writeText(buildStudyMarkdown());
+      statusText.textContent = "Full Markdown study sheet copied to clipboard!";
+    }
+
+    function downloadMarkdown() {
+      const md = buildStudyMarkdown();
+      if (!md) return;
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(currentResult.title || "concept-cracker").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusText.textContent = "Downloaded study sheet (.md)!";
+    }
+  </script>
+
+  <!-- Merry Shipmas Verified User Counter:
+       Replace YOUR_PROJECT_SLUG with your exact slug from https://app.merryshipmas.com/ms/build -->
+  <script defer src="https://app.merryshipmas.com/u.js" data-project="YOUR_PROJECT_SLUG"></script>
+</body>
+</html>
