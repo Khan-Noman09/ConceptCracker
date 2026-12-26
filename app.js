@@ -45,6 +45,92 @@ Carry = (A AND B) OR (Cin AND (A XOR B))
 
 Explain how two half adders and one OR gate combine to handle carry-in from the previous bit position.`,
 };
+const DEMO_RESULTS = {
+  'c-pointers': {
+    id: 'demo_c_pointers',
+    depth: 'intuitive',
+    title: 'Pointer Swap in C',
+    category: 'C / C++ · Code (Demo)',
+    intuition: {
+      summary: 'Passing `&x` and `&y` gives `swap` the memory addresses of the caller variables so dereferencing `*a` and `*b` mutates the original values in place.',
+      mentalModel: 'Addresses are like locker numbers on a sticky note; swapping items inside the lockers changes what the owner sees.',
+      annotatedCode: {
+        language: 'C · Key Mechanism',
+        snippet: 'int temp = *a;\n*a = *b;\n*b = temp;',
+      },
+    },
+    trace: [
+      { title: 'Pass addresses', code: 'swap(&x, &y)', note: 'Copies address values rather than integers.' },
+      { title: 'Save first value', code: 'int temp = *a;', note: 'Preserves the initial value before overwrite.' },
+      { title: 'Swap in place', code: '*a = *b; *b = temp;', note: 'Updates both caller variables.' },
+    ],
+    complexity: { time: 'O(1)', space: 'O(1)', paradigm: 'Call by Reference (Simulated)' },
+    traps: [
+      { badge: 'Exam Trap', title: 'NULL dereference', explanation: 'Passing NULL crashes on `*a`.', fix: 'Guard with `if (!a || !b) return;`.' },
+      { badge: 'Common Mistake', title: 'Swapping pointers locally', explanation: 'Swapping `a` and `b` without `*` leaves `x` and `y` unchanged.', fix: 'Dereference with `*`.' },
+    ],
+    recall: [
+      { question: 'What happens on `swap(&x, &x)`?', answer: 'With a temp variable, `x` stays unchanged.' },
+      { question: 'Why is `void swap(int a, int b)` insufficient?', answer: 'C passes arguments by value, so only copies change.' },
+    ],
+  },
+  'java-recursion': {
+    id: 'demo_java_recursion',
+    depth: 'intuitive',
+    title: 'Naive Fibonacci Recursion',
+    category: 'Java · Code (Demo)',
+    intuition: {
+      summary: 'Each call branches into two smaller subproblems until hitting the base case `n <= 1`, recomputing overlapping states repeatedly.',
+      mentalModel: 'Asking two friends to solve overlapping halves of a puzzle without sharing notes multiplies the same work.',
+      annotatedCode: {
+        language: 'Java · Recurrence',
+        snippet: 'if (n <= 1) return n;\nreturn fib(n - 1) + fib(n - 2);',
+      },
+    },
+    trace: [
+      { title: 'Base case check', code: 'n <= 1', note: 'Stops recursion and returns 0 or 1.' },
+      { title: 'Branch calls', code: 'fib(n-1) + fib(n-2)', note: 'Pushes two child frames onto the call stack.' },
+      { title: 'Unwind & sum', code: 'return sum', note: 'Adds returned values back up the tree.' },
+    ],
+    complexity: { time: 'O(2^n)', space: 'O(n)', paradigm: 'Tree Recursion' },
+    traps: [
+      { badge: 'Exam Trap', title: 'Exponential blowup', explanation: 'Duplicate subtrees grow rapidly for `n > 35`.', fix: 'Use memoization or bottom-up DP.' },
+      { badge: 'Edge Case', title: 'Negative input', explanation: 'Negative `n` skips `n <= 1` and risks stack overflow.', fix: 'Validate `n >= 0`.' },
+    ],
+    recall: [
+      { question: 'What bounds recursion stack depth?', answer: 'The longest root-to-leaf path, O(n).' },
+      { question: 'How do you eliminate repeated work?', answer: 'Cache computed `fib(k)` values.' },
+    ],
+  },
+  'full-adder': {
+    id: 'demo_full_adder',
+    depth: 'intuitive',
+    title: 'Full Adder Logic',
+    category: 'Digital Logic (Demo)',
+    intuition: {
+      summary: 'Combines three single-bit inputs (`A`, `B`, `Cin`) into a `Sum` bit and a `Carry` output for multi-bit ripple addition.',
+      mentalModel: 'Like adding one column on paper while carrying overflow to the next column left.',
+      annotatedCode: {
+        language: 'Boolean Logic',
+        snippet: 'Sum = A ^ B ^ Cin\nCarry = (A & B) | (Cin & (A ^ B))',
+      },
+    },
+    trace: [
+      { title: 'First XOR/AND', code: 's1 = A ^ B', note: 'Computes partial sum and half-carry.' },
+      { title: 'Fold carry-in', code: 'Sum = s1 ^ Cin', note: 'Produces final bit sum.' },
+      { title: 'Combine carries', code: 'Cout = c2 | c1', note: 'Asserts carry-out if either stage overflows.' },
+    ],
+    complexity: { time: 'O(1)', space: 'O(1)', paradigm: 'Combinational Logic' },
+    traps: [
+      { badge: 'Exam Trap', title: 'Dropping Cin in Carry', explanation: 'Using only `A & B` misses carry propagation.', fix: 'Include `Cin & (A ^ B)`.' },
+      { badge: 'Systems Note', title: 'Ripple delay', explanation: 'Chaining `n` adders scales carry delay with `n`.', fix: 'Consider carry-lookahead for wide buses.' },
+    ],
+    recall: [
+      { question: 'How many half adders form a full adder?', answer: 'Two half adders plus one OR gate.' },
+      { question: 'What is `Sum` when all three inputs are 1?', answer: '1 (odd parity), with `Cout = 1`.' },
+    ],
+  },
+};
 
 const state = {
   theme: 'light',
