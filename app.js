@@ -171,37 +171,21 @@ function detectInputTag(text) {
    2. API LAYER & SCHEMA NORMALIZATION (Future: js/api.js)
    ========================================================================== */
 
-async function requestDeconstruction(input, depth, detectedTag) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 45000);
-
-  try {
-    const response = await fetch('/api/deconstruct', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ input, depth, detectedTag }),
-      signal: controller.signal,
-    });
-
-    const payload = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        payload.error || `Request failed with status ${response.status}. Please try again.`
-      );
-    }
-
-    return normalizeResult(payload, depth);
-  } catch (err) {
-    if (err.name === 'AbortError') {
-      throw new Error('The analysis timed out after 45 seconds. Try a shorter snippet or retry.');
-    }
-    throw err;
-  } finally {
-    clearTimeout(timeoutId);
+async function requestDeconstruction(input, depth, detectedTag, byok) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (byok?.apiKey) {
+    headers['X-User-Api-Key'] = byok.apiKey.trim();
+    headers['X-Provider'] = byok.provider || 'nebius';
+    if (byok.model) headers['X-Model'] = byok.model.trim();
   }
-}
 
+  const response = await fetch('/api/deconstruct', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ input, depth, detectedTag }),
+  });
+  // ...existing error + normalizeResult logic
+}
 function normalizeResult(raw, depth) {
   const intuition = raw?.intuition || {};
   const annotated = intuition?.annotatedCode || {};
