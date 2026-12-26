@@ -302,26 +302,53 @@ function detectInputTag(text) {
    2. API LAYER & SCHEMA NORMALIZATION (Future: js/api.js)
    ========================================================================== */
 
-async function requestDeconstruction(input, depth, detectedTag) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 45000);
-  const byok = loadByokConfig();
+async function handleDeconstruct() {
+  if (state.isLoading) return;
 
-  const headers = { 'Content-Type': 'application/json' };
-  if (byok.apiKey) {
-    headers['X-User-Api-Key'] = byok.apiKey;
-    headers['X-Provider'] = byok.provider || 'gemini';
-    if (byok.model) headers['X-Model'] = byok.model;
+  const input = dom.conceptInput.value.trim();
+  if (input.length < 4) {
+    showError('Please paste a code snippet, formula, or engineering concept first.');
+    dom.conceptInput.focus();
+    return;
   }
 
-  try {
-    const response = await fetch('/api/deconstruct', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ input, depth, detectedTag }),
-      signal: controller.signal,
-    });
+  if (input.length > 8000) {
+    showError('Input is longer than 8,000 characters. Trim it to the core snippet or section.');
+    return;
+  }
 
+  clearError();
+
+  // Serve offline demo sheets for the 3 built-in presets when no API key is set
+  const matchedSampleKey = Object.keys(SAMPLES).find(
+    (key) => SAMPLES[key].trim() === input
+  );
+  const byok = loadByokConfig();
+
+  if (!byok.apiKey && matchedSampleKey && DEMO_RESULTS[matchedSampleKey]) {
+    renderResult(
+      normalizeResult(
+        { ...DEMO_RESULTS[matchedSampleKey], depth: state.depth },
+        state.depth
+      )
+    );
+    showToast('Showing offline sample sheet. Add an API key for custom prompts.');
+    return;
+  }
+
+  setWorkspaceView('loading');
+
+  try {
+    const detectedTag = detectInputTag(input);
+    const result = await requestDeconstruction(input, state.depth, detectedTag);
+    renderResult(result);
+  } catch (err) {
+    setWorkspaceView(state.currentResult ? 'output' : 'empty');
+    showError(
+      err.message || 'Unable to deconstruct this concept right now. Please try again.'
+    );
+  }
+}
     const payload = await response.json().catch(() => null);
 
     if (!response.ok) {
@@ -858,7 +885,7 @@ function bindByokEvents() {
     event.preventDefault();
     const apiKey = (dom.byokKeyInput?.value || '').trim();
     if (!apiKey) {
-      showError('Paste an API key before saving.');
+      showToast('Paste an API key before saving.');
       dom.byokKeyInput?.focus();
       return;
     }
