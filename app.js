@@ -794,13 +794,16 @@ async function handleDeconstruct() {
   setWorkspaceView('loading');
 
   try {
-    const detectedTag = detectInputTag(input);
-    const result = await requestDeconstruction(input, state.depth, detectedTag);
-    renderResult(result);
-  } catch (err) {
-    setWorkspaceView(state.currentResult ? 'output' : 'empty');
-    showError(err.message || 'Unable to deconstruct this concept right now. Please try again.');
-  }
+    const matchedSampleKey = Object.keys(SAMPLES).find(
+  (key) => SAMPLES[key].trim() === input
+);
+const byok = loadByokConfig();
+
+if (!byok.apiKey && matchedSampleKey && DEMO_RESULTS[matchedSampleKey]) {
+  renderResult(normalizeResult({ ...DEMO_RESULTS[matchedSampleKey], depth: state.depth }, state.depth));
+  showToast('Showing offline sample sheet. Add an API key for custom prompts.');
+  return;
+}
 }
 
 function handleSaveToVault() {
