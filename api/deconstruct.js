@@ -145,6 +145,9 @@ function getAllowedHosts() {
 
 function isOriginAllowed(req) {
   const allowedHosts = getAllowedHosts();
+  if (req.headers['host']) {
+    allowedHosts.add(String(req.headers['host']).toLowerCase());
+  }
   if (allowedHosts.size === 0) return true;
 
   const origin = req.headers['origin'];
@@ -499,4 +502,24 @@ module.exports = async function handler(req, res) {
           error: `Rate limit or quota exceeded on ${result.providerName}. Wait a moment or check your billing/quota.`,
         });
       }
-      return res.status(
+      return res.status(502).json({
+        error: `${result.providerName} returned an upstream error (HTTP ${result.status}).`,
+      });
+    }
+
+    const parsed = extractJsonObject(result.content);
+    const sanitized = sanitizeOutputSchema(parsed, safeDepth);
+
+    return res.status(200).json(sanitized);
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      return res.status(504).json({
+        error: 'Upstream model timed out after 35 seconds. Try a shorter snippet or retry.',
+      });
+    }
+    console.error('Deconstruct handler failure:', err?.message || 'Unknown error');
+    return res.status(500).json({
+      error: 'Unable to parse a valid explanation from the model. Please try again.',
+    });
+  }
+};
