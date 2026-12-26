@@ -46,6 +46,15 @@
       <nav class="topbar-actions" aria-label="Workspace controls">
         <button
           type="button"
+          id="byok-toggle-btn"
+          class="btn-ghost"
+          aria-expanded="false"
+          aria-controls="byok-modal"
+      >
+        <span>API Key</span>
+      </button>
+        <button
+          type="button"
           id="vault-toggle-btn"
           class="btn-ghost"
           aria-expanded="false"
@@ -563,7 +572,34 @@ Or paste a paragraph from your lecture slides, a theorem, or a stack trace..."
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="byok-modal" class="vault-drawer" role="dialog" aria-modal="true" aria-labelledby="byok-title" hidden>
+  <div class="vault-header">
+    <div>
+      <h2 id="byok-title" class="vault-title">Bring Your Own API Key</h2>
+      <p class="vault-subtitle">Sent only per request to /api/deconstruct; cleared on tab close if using sessionStorage.</p>
+    </div>
+    <button type="button" id="byok-close-btn" class="btn-icon" aria-label="Close API Key settings">×</button>
+  </div>
 
+  <form id="byok-form" class="vault-list">
+    <label for="byok-provider">Provider</label>
+    <select id="byok-provider" name="provider">
+      <option value="gemini">Google Gemini</option>
+      <option value="nebius">Nebius Token Factory</option>
+    </select>
+
+    <label for="byok-key-input">API Key</label>
+    <input id="byok-key-input" type="password" autocomplete="off" placeholder="Paste your API key" />
+
+    <label for="byok-model-input">Model (optional)</label>
+    <input id="byok-model-input" type="text" placeholder="Leave blank for default" />
+
+    <div class="action-row">
+      <button type="submit" class="btn-primary">Save Key</button>
+      <button type="button" id="byok-clear-btn" class="btn-secondary">Clear Key</button>
+    </div>
+  </form>
+</div>
   <script src="app.js" defer></script>
   <script defer src="https://app.merryshipmas.com/u.js" data-project="YOUR_PROJECT_SLUG"></script>
 </body>
