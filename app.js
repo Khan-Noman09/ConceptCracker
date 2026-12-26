@@ -5,6 +5,7 @@
 const STORAGE_KEYS = {
   theme: 'conceptcracker_theme_v1',
   vault: 'conceptcracker_vault_v1',
+  byok: 'conceptcracker_byok_v1',
 };
 
 const DEPTH_META = {
@@ -61,6 +62,17 @@ const dom = {
   html: document.documentElement,
   themeToggleBtn: document.getElementById('theme-toggle-btn'),
   themeLabel: document.getElementById('theme-label'),
+
+  byokToggleBtn: document.getElementById('byok-toggle-btn'),
+  byokStatusLabel: document.getElementById('byok-status-label'),
+  byokCloseBtn: document.getElementById('byok-close-btn'),
+  byokDrawer: document.getElementById('byok-drawer'),
+  byokBackdrop: document.getElementById('byok-backdrop'),
+  byokForm: document.getElementById('byok-form'),
+  byokProvider: document.getElementById('byok-provider'),
+  byokKeyInput: document.getElementById('byok-key-input'),
+  byokModelInput: document.getElementById('byok-model-input'),
+  byokClearBtn: document.getElementById('byok-clear-btn'),
 
   vaultToggleBtn: document.getElementById('vault-toggle-btn'),
   vaultCloseBtn: document.getElementById('vault-close-btn'),
@@ -125,6 +137,39 @@ function saveVaultToStorage() {
   }
 }
 
+function loadByokConfig() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.byok);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== 'object') {
+      return { provider: 'gemini', apiKey: '', model: '' };
+    }
+    return {
+      provider: parsed.provider === 'nebius' ? 'nebius' : 'gemini',
+      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '',
+      model: typeof parsed.model === 'string' ? parsed.model.trim() : '',
+    };
+  } catch {
+    return { provider: 'gemini', apiKey: '', model: '' };
+  }
+}
+
+function saveByokConfig(config) {
+  try {
+    sessionStorage.setItem(STORAGE_KEYS.byok, JSON.stringify(config));
+  } catch {
+    showToast('Unable to save API key in this browser session.');
+  }
+}
+
+function clearByokConfig() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEYS.byok);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 function loadInitialTheme() {
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.theme);
@@ -171,21 +216,49 @@ function detectInputTag(text) {
    2. API LAYER & SCHEMA NORMALIZATION (Future: js/api.js)
    ========================================================================== */
 
-async function requestDeconstruction(input, depth, detectedTag, byok) {
+async function requestDeconstruction(input, depth, detectedTag) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
+  const byok = loadByokConfig();
+
   const headers = { 'Content-Type': 'application/json' };
-  if (byok?.apiKey) {
-    headers['X-User-Api-Key'] = byok.apiKey.trim();
-    headers['X-Provider'] = byok.provider || 'nebius';
-    if (byok.model) headers['X-Model'] = byok.model.trim();
+  if (byok.apiKey) {
+    headers['X-User-Api-Key'] = byok.apiKey;
+    headers['X-Provider'] = byok.provider || 'gemini';
+    if (byok.model) headers['X-Model'] = byok.model;
   }
 
-  const response = await fetch('/api/deconstruct', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ input, depth, detectedTag }),
-  });
-  // ...existing error + normalizeResult logic
+  try {
+    const response = await fetch('/api/deconstruct', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ input, depth, detectedTag }),
+      signal: controller.signal,
+    });
+
+    const payload = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(
+        payload?.error || `Request failed with status ${response.status}. Please try again.`
+      );
+    }
+
+    if (!payload || typeof payload !== 'object') {
+      throw new Error('Server returned an empty or invalid JSON response.');
+    }
+
+    return normalizeResult(payload, depth);
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('The analysis timed out after 45 seconds. Try a shorter snippet or retry.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
+
 function normalizeResult(raw, depth) {
   const intuition = raw?.intuition || {};
   const annotated = intuition?.annotatedCode || {};
@@ -587,6 +660,22 @@ function toggleVaultDrawer(open) {
   dom.vaultBackdrop.hidden = !open;
 }
 
+function toggleByokDrawer(open) {
+  if (!dom.byokDrawer || !dom.byokBackdrop || !dom.byokToggleBtn) return;
+  dom.byokDrawer.classList.toggle('is-open', open);
+  dom.byokDrawer.setAttribute('aria-hidden', String(!open));
+  dom.byokToggleBtn.setAttribute('aria-expanded', String(open));
+  dom.byokBackdrop.hidden = !open;
+}
+
+function updateByokBadge() {
+  if (!dom.byokStatusLabel) return;
+  const { apiKey, provider } = loadByokConfig();
+  dom.byokStatusLabel.textContent = apiKey
+    ? `API Key (${provider === 'nebius' ? 'Nebius' : 'Gemini'})`
+    : 'API Key';
+}
+
 
 /* ==========================================================================
    4. EVENTS & INITIALIZATION (Future: js/app.js)
@@ -661,6 +750,49 @@ async function copyTextToClipboard(text, successMessage) {
   } catch {
     showToast('Clipboard permission blocked by browser.');
   }
+}
+
+function bindByokEvents() {
+  if (!dom.byokToggleBtn || !dom.byokForm) return;
+
+  const current = loadByokConfig();
+  if (dom.byokProvider) dom.byokProvider.value = current.provider;
+  if (dom.byokKeyInput) dom.byokKeyInput.value = current.apiKey;
+  if (dom.byokModelInput) dom.byokModelInput.value = current.model;
+  updateByokBadge();
+
+  dom.byokToggleBtn.addEventListener('click', () => toggleByokDrawer(true));
+  dom.byokCloseBtn?.addEventListener('click', () => toggleByokDrawer(false));
+  dom.byokBackdrop?.addEventListener('click', () => toggleByokDrawer(false));
+
+  dom.byokForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const apiKey = (dom.byokKeyInput?.value || '').trim();
+    if (!apiKey) {
+      showError('Paste an API key before saving.');
+      dom.byokKeyInput?.focus();
+      return;
+    }
+
+    saveByokConfig({
+      provider: dom.byokProvider?.value || 'gemini',
+      apiKey,
+      model: (dom.byokModelInput?.value || '').trim(),
+    });
+    updateByokBadge();
+    clearError();
+    toggleByokDrawer(false);
+    showToast('API key saved for this session.');
+  });
+
+  dom.byokClearBtn?.addEventListener('click', () => {
+    clearByokConfig();
+    if (dom.byokKeyInput) dom.byokKeyInput.value = '';
+    if (dom.byokModelInput) dom.byokModelInput.value = '';
+    updateByokBadge();
+    toggleByokDrawer(false);
+    showToast('API key cleared.');
+  });
 }
 
 function bindEvents() {
@@ -763,8 +895,12 @@ function bindEvents() {
   dom.vaultBackdrop.addEventListener('click', () => toggleVaultDrawer(false));
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && dom.vaultDrawer.classList.contains('is-open')) {
+    if (event.key !== 'Escape') return;
+    if (dom.vaultDrawer.classList.contains('is-open')) {
       toggleVaultDrawer(false);
+    }
+    if (dom.byokDrawer?.classList.contains('is-open')) {
+      toggleByokDrawer(false);
     }
   });
 
@@ -802,6 +938,7 @@ function init() {
   updateEditorMetadata();
   setWorkspaceView('empty');
   bindEvents();
+  bindByokEvents();
 }
 
 init();
