@@ -319,7 +319,6 @@ async function handleDeconstruct() {
 
   clearError();
 
-  // Serve offline demo sheets for the 3 built-in presets when no API key is set
   const matchedSampleKey = Object.keys(SAMPLES).find(
     (key) => SAMPLES[key].trim() === input
   );
